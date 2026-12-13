@@ -44,10 +44,10 @@ interface Props {
   /** Single-select mode (the Add flow): a row tap picks immediately —
    *  no checkmarks, no confirm button. Takes precedence over onAdd. */
   onPick?: (suggestion: SuggestedCommitment) => void;
-  /** The way out of the bank when a service isn't in it: a persistent "New
-   *  subscription" first row, and while searching a "Create ‹typed name›"
-   *  row with the results — the answer appears exactly where the question
-   *  ("mine isn't here?") comes up. */
+  /** The way out of the bank when a service isn't in it: while searching, a
+   *  "Create ‹typed name›" row with the results — the answer appears exactly
+   *  where the question ("mine isn't here?") comes up. Fired with the typed
+   *  name. (The "New subscription" door is the Add sheet's own, above.) */
   onCreate?: (name: string) => void;
 }
 
@@ -173,20 +173,6 @@ export function SuggestionPicker({ suggestions, addedIds, onAdd, onPick, onCreat
         keyExtractor={(s) => s.id}
         contentContainerStyle={styles.listContent}
         keyboardShouldPersistTaps="handled"
-        ListHeaderComponent={
-          onCreate && !query.trim() ? (
-            <Pressable style={[styles.row, styles.createRow]} onPress={() => onCreate("")}>
-              <View style={styles.createBadge}>
-                <SymbolView name="plus" size={16} tintColor={contrastText(colors.accent)} />
-              </View>
-              <View style={styles.middle}>
-                <Text style={[styles.name, styles.createName]}>{t("titles.newSubscription")}</Text>
-                <Text style={styles.caption}>{t("add.scratchHint")}</Text>
-              </View>
-              <SymbolView name="chevron.right" size={13} tintColor={colors.mutedText} />
-            </Pressable>
-          ) : null
-        }
         ListFooterComponent={
           onCreate && query.trim() ? (
             <Pressable

@@ -1,8 +1,9 @@
-// The Add chooser: pick from the brand bank (pre-fills name, category, brand
-// color, logo, cadence), create your own (the bank's first row, or the
-// "Create ‹typed name›" row while searching), or hand the batch to the AI
-// import. Picking pushes /add/form — a real navigation, so the form's back
-// button is the system's own.
+// The Add chooser, its doors sized by how often each is used: type a
+// subscription yourself (first, in the accent), hand a batch to the AI import
+// (same card, neutral), queue picks for later (one quiet line), then the
+// brand bank (pre-fills name, category, brand color, logo, cadence). Picking
+// pushes /add/form — a real navigation, so the form's back button is the
+// system's own.
 
 import { SUGGESTED_COMMITMENTS } from "@keel/core";
 import { useHeaderHeight } from "expo-router/react-navigation";
@@ -19,6 +20,7 @@ import { prefillParams } from "../../src/lib/suggestions";
 import { useAiHidden } from "../../src/lib/ai-visibility";
 import { useAppData } from "../../src/state/app-state";
 import {
+  contrastText,
   radius,
   spacing,
   type ThemeColors,
@@ -55,30 +57,61 @@ export default function AddChooserScreen() {
   return (
     <View style={[styles.screen, { paddingTop: headerHeight }]}>
       <ModalClose />
-      {/* The quiet just-in-time discovery of the AI import (§6.1) — Settings
-          stays its deliberate home. Gone entirely under the AI lock. */}
+      {/* The everyday door, and the only accent on the sheet. It sat inside
+          the bank under "Or pick a known service", which it is not. */}
+      <Pressable
+        accessibilityRole="button"
+        style={[styles.door, styles.doorFirst, styles.doorAccent]}
+        onPress={() => router.push("/add/form")}
+      >
+        <View style={[styles.doorBadge, { backgroundColor: colors.accent }]}>
+          <SymbolView name="plus" size={16} tintColor={contrastText(colors.accent)} />
+        </View>
+        <View style={styles.doorText}>
+          <Text style={[styles.doorName, styles.doorNameAccent]}>
+            {t("titles.newSubscription")}
+          </Text>
+          <Text style={styles.doorHint}>{t("add.scratchHint")}</Text>
+        </View>
+        <SymbolView name="chevron.right" size={13} tintColor={colors.mutedText} />
+      </Pressable>
+      {/* The just-in-time discovery of the AI import (§6.1) — Settings stays
+          its deliberate home. Gone entirely under the AI lock. */}
       {!aiHidden && (
-        <Pressable style={styles.customRow} onPress={() => router.push("/add/import")}>
-          <SymbolView name="sparkles" size={16} tintColor={colors.accent} />
-          <Text style={styles.customText}>{t("add.importAI")}</Text>
-          <Text style={styles.customHint}>{t("add.importAIHint")}</Text>
+        <Pressable
+          accessibilityRole="button"
+          style={styles.door}
+          onPress={() => router.push("/add/import")}
+        >
+          <View style={[styles.doorBadge, { backgroundColor: colors.accentSoft }]}>
+            <SymbolView name="sparkles" size={16} tintColor={colors.accent} />
+          </View>
+          <View style={styles.doorText}>
+            <Text style={styles.doorName}>{t("add.importAI")}</Text>
+            <Text style={styles.doorHint}>{t("add.importAIHint")}</Text>
+          </View>
+          <SymbolView name="chevron.right" size={13} tintColor={colors.mutedText} />
         </Pressable>
       )}
-      {/* The second door: the browse picker in queue mode — tap many services
-          now, fill in the details whenever (they wait under All). */}
+      {/* The browse picker in queue mode (tap many services now, fill in the
+          details whenever): a way to postpone, so one quiet line. */}
       <Pressable
-        style={[styles.customRow, styles.secondRow]}
+        accessibilityRole="button"
+        style={styles.quietDoor}
+        hitSlop={8}
         onPress={() => router.push({ pathname: "/onboarding", params: { mode: "browse" } })}
       >
-        <SymbolView name="rectangle.stack.badge.plus" size={16} tintColor={colors.accent} />
-        <Text style={styles.customText}>{t("add.todoDoor")}</Text>
-        <Text style={styles.customHint}>{t("add.todoDoorHint")}</Text>
+        <Text style={styles.quietHint}>
+          <Text style={styles.quietName}>{t("add.todoDoor")}</Text>
+          {", "}
+          {t("add.todoDoorHint")}
+        </Text>
+        <SymbolView name="chevron.right" size={11} tintColor={colors.mutedText} />
       </Pressable>
       <Text style={styles.orPick}>{t("add.orPick")}</Text>
-      {/* "Start from scratch" lives INSIDE the bank now: a persistent New
-          subscription first row, and a Create ‹typed name› row while
-          searching — the beta lesson was that a separate door above didn't
-          answer "what if mine isn't in the list?" at the moment it's asked. */}
+      {/* While searching, the bank offers "Create ‹typed name›" with the
+          results: the answer to "mine isn't in the list?" where it is asked
+          (the beta lesson). */}
       <SuggestionPicker
         suggestions={bank}
         addedIds={addedIds}
@@ -97,31 +130,43 @@ export default function AddChooserScreen() {
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     screen: { flex: 1, backgroundColor: "transparent" },
-    customRow: {
+    // Same footprint as a row of the bank below: badge, name over hint, chevron.
+    door: {
       flexDirection: "row",
       alignItems: "center",
-      gap: spacing.sm,
+      gap: spacing.md,
       backgroundColor: colors.material,
       borderRadius: radius.md,
       borderWidth: 1,
       borderColor: colors.hairline,
       paddingHorizontal: spacing.md,
-      paddingVertical: spacing.md,
-      margin: spacing.md,
+      paddingVertical: spacing.sm,
+      marginHorizontal: spacing.md,
       marginBottom: spacing.sm,
     },
-    customText: {
-      ...typography.label,
-      color: colors.text,
+    doorFirst: { marginTop: spacing.md },
+    doorAccent: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
+    doorBadge: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      alignItems: "center",
+      justifyContent: "center",
     },
-    customHint: {
-      ...typography.caption,
-      color: colors.mutedText,
-      flexShrink: 1,
+    doorText: { flex: 1, gap: 1 },
+    doorName: { ...typography.body, color: colors.text },
+    doorNameAccent: { fontWeight: "600" },
+    doorHint: { ...typography.caption, color: colors.mutedText },
+    quietDoor: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.xs,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm,
+      marginHorizontal: spacing.md,
     },
-    secondRow: {
-      marginTop: 0,
-    },
+    quietHint: { ...typography.caption, color: colors.mutedText, flexShrink: 1 },
+    quietName: { color: colors.accent, fontWeight: "600" },
     // Breathing room on both sides: it separates the doors above from the
     // bank's search field below instead of sticking to either.
     orPick: {
