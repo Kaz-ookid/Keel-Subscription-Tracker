@@ -171,9 +171,7 @@ export function useAddForm(prefill?: SuggestionPrefill) {
   );
   const [amountMode, setAmountMode] = useState<AmountMode>("total");
   // Niche: monthly cycles can repeat "every 1st Thursday" instead of "the 4th".
-  const [anchorMode, setAnchorMode] = useState(
-    () => (seedRec?.recurrence.anchor ?? seedInst?.recurrence.anchor) != null,
-  );
+  const [anchorMode, setAnchorMode] = useState(() => seedRec?.recurrence.anchor != null);
   const [provider, setProvider] = useState<BnplProviderId>(() => seedInst?.provider ?? "other");
   const [firstDate, setFirstDate] = useState(() =>
     editFirstDate ? fromCalendarDate(editFirstDate) : new Date(),
@@ -186,18 +184,16 @@ export function useAddForm(prefill?: SuggestionPrefill) {
     const dates: Record<number, CalendarDate> = {};
     const stored = editInst?.installments.map((i) => i.dueDate) ?? draftInst?.dueDates;
     if (!seedInst || !stored) return { rhythm: "", dates };
-    const { firstInstallmentDate: first, recurrence: rule } = seedInst;
+    // The form no longer offers "every 2nd Sunday" on a split plan: an older
+    // plan saved that way keeps its dates as hand-set ones.
+    const first = seedInst.firstInstallmentDate;
+    const rule = { unit: seedInst.recurrence.unit, interval: seedInst.recurrence.interval };
     const rhythm = installmentDueDates(first, rule, stored.length);
     stored.forEach((date, i) => {
       if (date !== rhythm[i]) dates[i] = date;
     });
     return {
-      rhythm: rhythmOf(
-        toCalendarDate(fromCalendarDate(first)),
-        rule.unit,
-        rule.interval,
-        rule.unit === "month" && rule.anchor != null,
-      ),
+      rhythm: rhythmOf(toCalendarDate(fromCalendarDate(first)), rule.unit, rule.interval, false),
       dates,
     };
   });
@@ -379,7 +375,8 @@ export function useAddForm(prefill?: SuggestionPrefill) {
   const recurrence = {
     unit,
     interval: Math.max(1, parseInt(intervalText, 10) || 1),
-    ...(anchorMode && unit === "month" ? { anchor } : {}),
+    // A split plan has no "Repeats on": its dates are listed and set by hand.
+    ...(anchorMode && unit === "month" && !isInstallment ? { anchor } : {}),
   };
   // The end date is a *last billing* date: keep it snapped onto the billing
   // grid even if the cycle or first billing changes after it was picked.

@@ -171,12 +171,9 @@ export function ScheduleSection({ form }: { form: AddForm }) {
             onPress={() => form.setSheet("date")}
           />
 
-          <Fold open={form.unit === "month"}>
-            <RepeatsOnRow form={form} />
-          </Fold>
-
           {/* The dates the rhythm gives, each one changeable by hand: a
-            provider that counts 30 days, or follows no rhythm at all. */}
+            provider that counts 30 days, or follows no rhythm at all. No
+            "Repeats on" here: a date set by hand says it better. */}
           {form.installmentDates.slice(1).map((date, i) => (
             <FieldButton
               key={i}
