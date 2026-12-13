@@ -20,6 +20,7 @@ import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } fr
 import { dominantColor, useBrandTints } from "../lib/dominant-color";
 import { suggestionMatches } from "../lib/suggestions";
 import {
+  contrastText,
   emphasis,
   radius,
   spacing,
@@ -174,12 +175,12 @@ export function SuggestionPicker({ suggestions, addedIds, onAdd, onPick, onCreat
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
           onCreate && !query.trim() ? (
-            <Pressable style={styles.row} onPress={() => onCreate("")}>
+            <Pressable style={[styles.row, styles.createRow]} onPress={() => onCreate("")}>
               <View style={styles.createBadge}>
-                <SymbolView name="plus" size={16} tintColor={colors.accent} />
+                <SymbolView name="plus" size={16} tintColor={contrastText(colors.accent)} />
               </View>
               <View style={styles.middle}>
-                <Text style={styles.name}>{t("titles.newSubscription")}</Text>
+                <Text style={[styles.name, styles.createName]}>{t("titles.newSubscription")}</Text>
                 <Text style={styles.caption}>{t("add.scratchHint")}</Text>
               </View>
               <SymbolView name="chevron.right" size={13} tintColor={colors.mutedText} />
@@ -188,12 +189,15 @@ export function SuggestionPicker({ suggestions, addedIds, onAdd, onPick, onCreat
         }
         ListFooterComponent={
           onCreate && query.trim() ? (
-            <Pressable style={styles.row} onPress={() => onCreate(query.trim())}>
+            <Pressable
+              style={[styles.row, styles.createRow]}
+              onPress={() => onCreate(query.trim())}
+            >
               <View style={styles.createBadge}>
-                <SymbolView name="plus" size={16} tintColor={colors.accent} />
+                <SymbolView name="plus" size={16} tintColor={contrastText(colors.accent)} />
               </View>
               <View style={styles.middle}>
-                <Text style={styles.name} numberOfLines={1}>
+                <Text style={[styles.name, styles.createName]} numberOfLines={1}>
                   {t("picker.createNamed", { name: query.trim() })}
                 </Text>
                 <Text style={styles.caption}>{t("add.scratchHint")}</Text>
@@ -363,13 +367,18 @@ function createStyles(colors: ThemeColors) {
       opacity: emphasis.dim,
     },
     // The create rows' badge: same footprint as a BrandBadge, clearly "new".
+    // The way out of the bank wears the accent, so it stands out from the
+    // brand rows (each glows in its own colour) without leaving the list.
+    createRow: {
+      backgroundColor: colors.accentSoft,
+      borderColor: colors.accent,
+    },
+    createName: { fontWeight: "600" },
     createBadge: {
       width: 36,
       height: 36,
       borderRadius: 18,
-      borderWidth: 1,
-      borderStyle: "dashed",
-      borderColor: colors.accent,
+      backgroundColor: colors.accent,
       alignItems: "center",
       justifyContent: "center",
     },
