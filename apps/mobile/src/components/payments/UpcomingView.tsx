@@ -32,12 +32,16 @@ import Animated from "react-native-reanimated";
 import { foldIn, foldOut } from "../../lib/motion";
 import { AccountChipsRow } from "./AccountChipsRow";
 import { EmptyState } from "../ui/EmptyState";
+import { Fold } from "../ui/Fold";
 import { SectionDivider } from "../ui/SectionDivider";
 import { useAppActions, useAppData } from "../../state/app-state";
 import { spacing, type ThemeColors, typography, useStyles, useTheme } from "../../theme";
 import { HeroCard } from "../HeroCard";
 import { BrandBadge } from "../BrandBadge";
 import { UpcomingRow } from "../UpcomingRow";
+
+/** How many changes ahead show before the rest folds away. */
+const CHANGES_SHOWN = 3;
 
 /** A timeline row: a projected charge, or a settled one kept for completeness. */
 type Entry = ProjectedCharge & { paid?: boolean; skipped?: boolean; undoable?: boolean };
@@ -77,6 +81,7 @@ export function UpcomingView({ resetSignal }: { resetSignal?: number }) {
   const [nextMonthOpen, setNextMonthOpen] = useState(false);
   // Symmetric: what's already settled this month folds away at the top.
   const [paidOpen, setPaidOpen] = useState(false);
+  const [changesOpen, setChangesOpen] = useState(false);
 
   const asOf = today();
   const monthEnd = endOfMonth(asOf);
@@ -296,6 +301,15 @@ export function UpcomingView({ resetSignal }: { resetSignal?: number }) {
     </Pressable>
   );
 
+  const changeRow = (change: (typeof changes)[number]) =>
+    noticeRow(
+      change.item,
+      t(change.kind === "trialEnd" ? "importAI.trialLine" : "importAI.changeLine", {
+        amount: formatMoney(change.to),
+        date: formatCalendarDate(change.on),
+      }),
+    );
+
   const heroLabel = selectedAccount
     ? t("upcoming.heroNeeds", { name: selectedAccount.name })
     : filter === "none"
@@ -333,20 +347,33 @@ export function UpcomingView({ resetSignal }: { resetSignal?: number }) {
       {header}
       {changes.length > 0 && (
         <View>
-          <View style={styles.sectionHeaderWrap}>
+          {/* The soonest few show; the rest fold behind the header, so a
+              long list of changes never pushes the payments off screen. */}
+          <Pressable
+            style={styles.sectionHeaderWrap}
+            disabled={changes.length <= CHANGES_SHOWN}
+            onPress={() => setChangesOpen((o) => !o)}
+          >
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>{t("upcoming.changesAhead")}</Text>
+              {changes.length > CHANGES_SHOWN && (
+                <View style={styles.foldCue}>
+                  {!changesOpen && (
+                    <Text style={styles.sectionTotal}>
+                      {t("harbor.more", { count: changes.length - CHANGES_SHOWN })}
+                    </Text>
+                  )}
+                  <SymbolView
+                    name={changesOpen ? "chevron.up" : "chevron.down"}
+                    size={11}
+                    tintColor={colors.mutedText}
+                  />
+                </View>
+              )}
             </View>
-          </View>
-          {changes.map((change) =>
-            noticeRow(
-              change.item,
-              t(change.kind === "trialEnd" ? "importAI.trialLine" : "importAI.changeLine", {
-                amount: formatMoney(change.to),
-                date: formatCalendarDate(change.on),
-              }),
-            ),
-          )}
+          </Pressable>
+          {changes.slice(0, CHANGES_SHOWN).map(changeRow)}
+          <Fold open={changesOpen}>{changes.slice(CHANGES_SHOWN).map(changeRow)}</Fold>
         </View>
       )}
       {cancels.length > 0 && (
@@ -526,6 +553,7 @@ function createStyles(colors: ThemeColors) {
       ...typography.caption,
       color: colors.mutedText,
     },
+    foldCue: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
     rowGap: {
       marginBottom: spacing.sm,
     },
