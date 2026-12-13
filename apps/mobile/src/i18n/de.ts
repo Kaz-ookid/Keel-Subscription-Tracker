@@ -316,6 +316,8 @@ export const de: typeof en = {
     unitMonth: "Monat",
     unitYear: "Jahr",
     firstPayment: "Erste Rate",
+    paymentN: "Rate {{n}}",
+    datesHint: "Die Termine folgen dem Zyklus. Tippe auf einen, um ihn von Hand zu setzen.",
     firstBilling: "Erste Abbuchung",
     lastBilling: "Letzte Abbuchung",
     repeatsOn: "Wiederholt sich",
@@ -797,7 +799,7 @@ export const de: typeof en = {
     groupTrack: "Erfassen",
     splitTitle: "Ratenzahlungen",
     splitBody:
-      "In 4 Raten gekauft? Gib den Gesamtpreis oder den Ratenbetrag ein. Keel rechnet den anderen aus und hakt jede Rate ab.",
+      "In 4 Raten gekauft? Gib den Gesamtpreis oder den Ratenbetrag ein. Keel rechnet den anderen aus und hakt jede Rate ab. Jede Fälligkeit lässt sich von Hand ändern.",
     settlementTitle: "Automatisch oder manuell",
     settlementBody:
       "Automatische Abbuchungen werden an ihrem Datum von selbst verbucht. Manuelle Zahlungen warten, bis du sie abhakst. So vergisst du keine.",

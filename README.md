@@ -21,7 +21,8 @@ Italian, Polish
   prices that graduate on their date, and a price history that tells a typo
   from a real change.
 - Split payments (pay-in-X, buy now pay later): the plan is one commitment,
-  each installment is its own payment you tick off.
+  each installment is its own payment you tick off. Due dates follow the
+  plan's rhythm (every month, every 30 days) or are set by hand.
 - Automatic charges log themselves on their day. Manual ones wait for your
   tap and sit at the top of Upcoming until they are paid or skipped.
 - Weekend-aware due dates for banks that never debit on a Saturday.

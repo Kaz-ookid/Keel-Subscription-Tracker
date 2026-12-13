@@ -9,6 +9,7 @@ import {
   formatCalendarDate,
   formatMoney,
   fromMajor,
+  installmentDueDates,
   isInstallmentSchedule,
   isRecurringSchedule,
   listOccurrenceDates,
@@ -48,6 +49,7 @@ export type AmountMode = "total" | "perPayment";
 export type OpenSheet =
   | "currency"
   | "date"
+  | "installmentDate"
   | "endDate"
   | "convertsDate"
   | "reminder"
@@ -61,6 +63,11 @@ export type OpenSheet =
   | null;
 
 export type AddForm = ReturnType<typeof useAddForm>;
+
+/** What a split plan's hand-set dates belong to: change the first date or
+ *  the cycle and the list follows the new rhythm again. */
+const rhythmOf = (first: CalendarDate, unit: TimeUnit, interval: number, anchored: boolean) =>
+  `${first}|${unit}|${interval}|${anchored}`;
 
 /** A brand-bank entry's pre-fillable fields — route params (the To-complete
  *  flow) and an in-screen pick (the Add flow's chooser) share this shape. */
@@ -172,6 +179,30 @@ export function useAddForm(prefill?: SuggestionPrefill) {
     editFirstDate ? fromCalendarDate(editFirstDate) : new Date(),
   );
   const [endDate, setEndDate] = useState<CalendarDate | null>(() => seedRec?.endDate ?? null);
+  // Split-payment dates set by hand, by payment index (0 = the first). An
+  // edited plan or a draft seeds them from every stored date its rhythm
+  // would not give, so a save never moves a date the user did not touch.
+  const [handDates, setHandDates] = useState(() => {
+    const dates: Record<number, CalendarDate> = {};
+    const stored = editInst?.installments.map((i) => i.dueDate) ?? draftInst?.dueDates;
+    if (!seedInst || !stored) return { rhythm: "", dates };
+    const { firstInstallmentDate: first, recurrence: rule } = seedInst;
+    const rhythm = installmentDueDates(first, rule, stored.length);
+    stored.forEach((date, i) => {
+      if (date !== rhythm[i]) dates[i] = date;
+    });
+    return {
+      rhythm: rhythmOf(
+        toCalendarDate(fromCalendarDate(first)),
+        rule.unit,
+        rule.interval,
+        rule.unit === "month" && rule.anchor != null,
+      ),
+      dates,
+    };
+  });
+  const [initialHandDates] = useState(handDates);
+  const [installmentDateIndex, setInstallmentDateIndex] = useState(1);
   // Trial / intro offer: the amount field becomes the trial price (0 = free)
   // until `convertsDate`, then `trialRegularText` takes over.
   const [isTrial, setIsTrialState] = useState(() => seedRec?.introOffer != null);
@@ -327,7 +358,8 @@ export function useAddForm(prefill?: SuggestionPrefill) {
     accountId !== initial.accountId ||
     color !== initial.color ||
     domain !== initial.domain ||
-    icon !== initial.icon;
+    icon !== initial.icon ||
+    handDates !== initialHandDates;
 
   const isInstallment = planType === "installment";
   const amountValue = parseFloat(amountText.replace(",", "."));
@@ -401,13 +433,23 @@ export function useAddForm(prefill?: SuggestionPrefill) {
           currency: effectiveCurrency,
         };
 
+  // Every payment's date: the rhythm's, or the one set by hand for it.
+  const rhythm = rhythmOf(firstDateCal, unit, recurrence.interval, "anchor" in recurrence);
+  const rhythmDates = installmentDueDates(firstDateCal, recurrence, installmentCount);
+  const handSet = handDates.rhythm === rhythm ? handDates.dates : {};
+  const installmentDates = rhythmDates.map((date, i) => handSet[i] ?? date);
+  const hasHandDates = installmentDates.some((date, i) => date !== rhythmDates[i]);
+  const setInstallmentDate = (index: number, date: CalendarDate) =>
+    setHandDates({ rhythm, dates: { ...handSet, [index]: date } });
+  const openInstallmentDate = (index: number) => {
+    setInstallmentDateIndex(index);
+    setSheet("installmentDate");
+  };
+
   // Live preview: shows whichever value was NOT entered, plus the final due date.
   const installmentPreview = (() => {
     if (!isInstallment || !(amountValue > 0)) return null;
-    let finish = firstDateCal;
-    for (let i = 1; i < installmentCount; i++)
-      finish = nextOnGrid(firstDateCal, recurrence, finish);
-    const ends = formatCalendarDate(finish);
+    const ends = formatCalendarDate([...installmentDates].sort()[installmentCount - 1]);
     if (amountMode === "total") {
       const per = splitMoney(installmentTotal, installmentCount)[0];
       return t("add.previewFromTotal", {
@@ -471,6 +513,7 @@ export function useAddForm(prefill?: SuggestionPrefill) {
         numberOfInstallments: installmentCount,
         recurrence,
         firstInstallmentDate: firstDateCal,
+        ...(hasHandDates && { dueDates: installmentDates }),
         provider,
         settlementMode,
         accountId,
@@ -661,6 +704,10 @@ export function useAddForm(prefill?: SuggestionPrefill) {
     pendingAccountName,
     effectiveCurrency,
     installmentPreview,
+    installmentDates,
+    installmentDateIndex,
+    openInstallmentDate,
+    setInstallmentDate,
     // Unsaved-changes guard
     isDirty,
     guardBypass,

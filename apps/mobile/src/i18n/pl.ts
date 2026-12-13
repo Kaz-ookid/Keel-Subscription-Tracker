@@ -353,6 +353,8 @@ const translation = {
     unitMonth: "Miesiąc",
     unitYear: "Rok",
     firstPayment: "Pierwsza rata",
+    paymentN: "Rata {{n}}",
+    datesHint: "Terminy wynikają z cyklu. Dotknij jednego, aby ustawić go ręcznie.",
     firstBilling: "Pierwsze obciążenie",
     lastBilling: "Ostatnie obciążenie",
     repeatsOn: "Powtarza się",
@@ -860,7 +862,7 @@ const translation = {
     groupTrack: "Śledzenie",
     splitTitle: "Raty",
     splitBody:
-      "Zakup na 4 raty? Wpisz sumę albo kwotę raty; Keel wyliczy drugą i odhaczy każdą ratę.",
+      "Zakup na 4 raty? Wpisz sumę albo kwotę raty; Keel wyliczy drugą i odhaczy każdą ratę. Każdy termin można zmienić ręcznie.",
     settlementTitle: "Automatycznie czy ręcznie",
     settlementBody:
       "Obciążenia automatyczne zapisują się same w dniu terminu. Ręczne czekają na twoje stuknięcie, więc nie zapomnisz o płatnościach, które robisz samodzielnie.",

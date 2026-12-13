@@ -7,6 +7,8 @@ import {
   canMarkNextInstallmentPaid,
   canMarkPaid,
   fromMajor,
+  hasCustomInstallmentDates,
+  installmentDueDates,
   isCurrentCyclePaid,
   isInstallmentSchedule,
   summarizeInstallmentPlan,
@@ -184,6 +186,71 @@ describe("makeInstallmentPaymentItem (BNPL)", () => {
       ),
     ).toEqual(s.totalAmount);
     expect(s.provider).toBe("klarna");
+  });
+
+  const plan: NewInstallmentInput = {
+    name: "Bike (pay in 3)",
+    totalAmount: fromMajor(300, "EUR"),
+    numberOfInstallments: 3,
+    recurrence: { unit: "day", interval: 30 },
+    firstInstallmentDate: calendarDate("2026-12-13"),
+    settlementMode: "manual",
+  };
+  const datesOf = (item: ReturnType<typeof makeInstallmentPaymentItem>) => {
+    if (!isInstallmentSchedule(item.schedule)) throw new Error("expected installment");
+    return item.schedule.installments.map((i) => i.dueDate);
+  };
+
+  it("steps every 30 days, as a provider that counts days does", () => {
+    const item = makeInstallmentPaymentItem(plan, { id: "p", now: now(), makeId: ids() });
+    expect(datesOf(item)).toEqual(["2026-12-13", "2027-01-12", "2027-02-11"]);
+    if (!isInstallmentSchedule(item.schedule)) throw new Error("expected installment");
+    expect(hasCustomInstallmentDates(item.schedule)).toBe(false);
+  });
+
+  it("uses dates set by hand, in date order, and starts the plan at the earliest", () => {
+    const byHand = ["2027-02-20", "2026-12-13", "2027-01-05"].map(calendarDate);
+    const item = makeInstallmentPaymentItem(
+      { ...plan, dueDates: byHand },
+      { id: "p", now: now(), makeId: ids() },
+    );
+    expect(datesOf(item)).toEqual(["2026-12-13", "2027-01-05", "2027-02-20"]);
+    if (!isInstallmentSchedule(item.schedule)) throw new Error("expected installment");
+    expect(item.schedule.firstInstallmentDate).toBe("2026-12-13");
+    expect(item.schedule.installments.map((i) => i.index)).toEqual([1, 2, 3]);
+    expect(hasCustomInstallmentDates(item.schedule)).toBe(true);
+  });
+
+  it("ignores hand-set dates that do not count one per payment", () => {
+    const item = makeInstallmentPaymentItem(
+      { ...plan, dueDates: [calendarDate("2026-12-20")] },
+      { id: "p", now: now(), makeId: ids() },
+    );
+    expect(datesOf(item)).toEqual(
+      installmentDueDates(plan.firstInstallmentDate, plan.recurrence, 3),
+    );
+  });
+
+  it("keeps hand-set dates and a payment already made through an edit", () => {
+    const byHand = ["2026-12-13", "2027-01-05", "2027-02-20"].map(calendarDate);
+    let item = makeInstallmentPaymentItem(
+      { ...plan, dueDates: byHand },
+      { id: "p", now: now(), makeId: ids() },
+    );
+    item = markNextInstallmentPaid(item, { paidDate: calendarDate("2026-12-13"), now: now() });
+    const moved = [byHand[0], byHand[1], calendarDate("2027-03-01")];
+    const edited = updateInstallmentPaymentItem(
+      item,
+      { ...plan, name: "Bike", dueDates: moved },
+      { now: now(), makeId: ids() },
+    );
+    expect(datesOf(edited)).toEqual(moved);
+    if (!isInstallmentSchedule(edited.schedule)) throw new Error("expected installment");
+    expect(edited.schedule.installments.map((i) => i.status)).toEqual([
+      "paid",
+      "upcoming",
+      "upcoming",
+    ]);
   });
 });
 

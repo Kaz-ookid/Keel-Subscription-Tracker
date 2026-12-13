@@ -144,47 +144,63 @@ export function ScheduleSection({ form }: { form: AddForm }) {
 
   if (form.isInstallment) {
     return (
-      <Card variant="list" style={styles.group}>
-        {/* The payment count moved up next to Amount, where the per-payment
+      <>
+        <Card variant="list" style={styles.group}>
+          {/* The payment count moved up next to Amount, where the per-payment
             preview explains it; here the plan starts at its rhythm. */}
-        <View style={[styles.field, styles.fieldFirst]}>
-          <View style={styles.labelWithInfo}>
-            <Text style={styles.label}>{t("add.cycleEvery")}</Text>
-            <InfoDot title={t("add.infoCycleTitle")} body={t("add.infoCycleBody")} />
+          <View style={[styles.field, styles.fieldFirst]}>
+            <View style={styles.labelWithInfo}>
+              <Text style={styles.label}>{t("add.cycleEvery")}</Text>
+              <InfoDot title={t("add.infoCycleTitle")} body={t("add.infoCycleBody")} />
+            </View>
+            <View style={styles.cycleRow}>
+              <TextInput
+                style={[styles.input, styles.intervalInput]}
+                value={form.intervalText}
+                onChangeText={form.setIntervalText}
+                keyboardType="number-pad"
+              />
+              <Segmented options={unitOptions} value={form.unit} onChange={form.setUnit} />
+            </View>
           </View>
-          <View style={styles.cycleRow}>
-            <TextInput
-              style={[styles.input, styles.intervalInput]}
-              value={form.intervalText}
-              onChangeText={form.setIntervalText}
-              keyboardType="number-pad"
+
+          <FieldButton
+            label={t("add.firstPayment")}
+            info={{ title: t("add.infoFirstBillingTitle"), body: t("add.infoFirstBillingBody") }}
+            value={formatCalendarDate(form.firstDateCal)}
+            onPress={() => form.setSheet("date")}
+          />
+
+          <Fold open={form.unit === "month"}>
+            <RepeatsOnRow form={form} />
+          </Fold>
+
+          {/* The dates the rhythm gives, each one changeable by hand: a
+            provider that counts 30 days, or follows no rhythm at all. */}
+          {form.installmentDates.slice(1).map((date, i) => (
+            <FieldButton
+              key={i}
+              label={t("add.paymentN", { n: i + 2 })}
+              value={formatCalendarDate(date)}
+              onPress={() => form.openInstallmentDate(i + 1)}
             />
-            <Segmented options={unitOptions} value={form.unit} onChange={form.setUnit} />
-          </View>
-        </View>
+          ))}
 
-        <FieldButton
-          label={t("add.firstPayment")}
-          info={{ title: t("add.infoFirstBillingTitle"), body: t("add.infoFirstBillingBody") }}
-          value={formatCalendarDate(form.firstDateCal)}
-          onPress={() => form.setSheet("date")}
-        />
+          <WeekendRow form={form} />
 
-        <Fold open={form.unit === "month"}>
-          <RepeatsOnRow form={form} />
+          <FieldButton
+            label={t("add.provider")}
+            info={{ title: t("add.infoProviderTitle"), body: t("add.infoProviderBody") }}
+            value={t(`providers.${form.provider}`, {
+              defaultValue: BNPL_PROVIDERS[form.provider].label,
+            })}
+            onPress={() => form.setSheet("provider")}
+          />
+        </Card>
+        <Fold open={form.installmentDates.length > 1}>
+          <Text style={styles.preview}>{t("add.datesHint")}</Text>
         </Fold>
-
-        <WeekendRow form={form} />
-
-        <FieldButton
-          label={t("add.provider")}
-          info={{ title: t("add.infoProviderTitle"), body: t("add.infoProviderBody") }}
-          value={t(`providers.${form.provider}`, {
-            defaultValue: BNPL_PROVIDERS[form.provider].label,
-          })}
-          onPress={() => form.setSheet("provider")}
-        />
-      </Card>
+      </>
     );
   }
 

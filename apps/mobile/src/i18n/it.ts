@@ -315,6 +315,8 @@ export const it: typeof en = {
     unitMonth: "Mese",
     unitYear: "Anno",
     firstPayment: "Prima rata",
+    paymentN: "Rata {{n}}",
+    datesHint: "Le date seguono il ciclo. Toccane una per impostarla a mano.",
     firstBilling: "Primo addebito",
     lastBilling: "Ultimo addebito",
     repeatsOn: "Si ripete",
@@ -792,7 +794,7 @@ export const it: typeof en = {
     groupTrack: "Seguire",
     splitTitle: "Pagamenti a rate",
     splitBody:
-      "Acquisto in 4 rate? Inserisci il totale o l'importo della rata: Keel calcola l'altro e spunta ogni rata.",
+      "Acquisto in 4 rate? Inserisci il totale o l'importo della rata: Keel calcola l'altro e spunta ogni rata. Ogni scadenza si può modificare a mano.",
     settlementTitle: "Automatico o manuale",
     settlementBody:
       "I pagamenti automatici si registrano da soli alla data prevista. Quelli manuali aspettano il tuo tocco, così non dimentichi ciò che paghi tu.",

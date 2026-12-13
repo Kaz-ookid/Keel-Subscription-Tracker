@@ -316,6 +316,8 @@ export const en = {
     unitMonth: "Month",
     unitYear: "Year",
     firstPayment: "First payment",
+    paymentN: "Payment {{n}}",
+    datesHint: "Payment dates follow the cycle. Tap one to set it by hand.",
     firstBilling: "First billing",
     lastBilling: "Last billing",
     repeatsOn: "Repeats on",
@@ -791,7 +793,7 @@ export const en = {
     groupTrack: "Track",
     splitTitle: "Split payments",
     splitBody:
-      "Bought in 4? Enter the total or the per-payment price; Keel computes the other and ticks off each installment.",
+      "Bought in 4? Enter the total or the per-payment price; Keel computes the other and ticks off each installment. Any due date can be changed by hand.",
     settlementTitle: "Automatic vs manual",
     settlementBody:
       "Automatic charges log themselves on their date. Manual ones wait for your tap, so paying by hand is never forgotten.",

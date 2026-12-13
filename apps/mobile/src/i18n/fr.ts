@@ -314,6 +314,8 @@ export const fr: typeof en = {
     unitMonth: "Mois",
     unitYear: "Année",
     firstPayment: "Premier paiement",
+    paymentN: "Paiement {{n}}",
+    datesHint: "Les dates suivent le cycle. Touchez-en une pour la fixer à la main.",
     firstBilling: "Première facturation",
     lastBilling: "Dernière facturation",
     repeatsOn: "Se répète le",
@@ -798,7 +800,7 @@ export const fr: typeof en = {
     groupTrack: "Suivre",
     splitTitle: "Paiements échelonnés",
     splitBody:
-      "Un achat en 4 fois ? Saisissez le total ou le montant d'un paiement ; Keel calcule l'autre et coche chaque échéance.",
+      "Un achat en 4 fois ? Saisissez le total ou le montant d'un paiement ; Keel calcule l'autre et coche chaque échéance. Chaque échéance peut être modifiée à la main.",
     settlementTitle: "Automatique ou manuel",
     settlementBody:
       "Les paiements automatiques s'enregistrent tout seuls à leur date. Les paiements manuels attendent votre confirmation : plus d'oubli quand c'est à vous de payer.",

@@ -15,6 +15,7 @@ import {
   formatMoney,
   formatMoneyList,
   isCurrentCyclePaid,
+  hasCustomInstallmentDates,
   isInstallmentSchedule,
   isPaymentItemComplete,
   isRecurringSchedule,
@@ -643,11 +644,14 @@ export default function ItemScreen() {
             )}
             {installment && (
               <>
-                <InfoRow
-                  label={t("item.cycle")}
-                  value={localizedRecurrence(installment.recurrence)}
-                  styles={styles}
-                />
+                {/* Dates set by hand follow no cycle: the row would be false. */}
+                {!hasCustomInstallmentDates(installment) && (
+                  <InfoRow
+                    label={t("item.cycle")}
+                    value={localizedRecurrence(installment.recurrence)}
+                    styles={styles}
+                  />
+                )}
                 {installment.provider && (
                   <InfoRow label={t("add.provider")} value={installment.provider} styles={styles} />
                 )}

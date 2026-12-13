@@ -16,7 +16,7 @@ import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 
 import { COLOR_SWATCHES, EMOJI_MARKS, ICON_POOL } from "../../constants";
-import { formatHour } from "../../lib/dates";
+import { formatHour, fromCalendarDate, toCalendarDate } from "../../lib/dates";
 import { contrastText, spacing, typography, useTheme } from "../../theme";
 import { AccountPickerSheet } from "../AccountSheet";
 import { BrandBadge } from "../BrandBadge";
@@ -79,6 +79,26 @@ export function FormSheets({ form }: { form: AddForm }) {
           style={{ height: DATE_WHEEL_HEIGHT }}
           onChange={(_, d) => {
             if (d) form.setFirstDate(d);
+          }}
+        />
+      </WheelSheet>
+
+      <WheelSheet
+        visible={form.sheet === "installmentDate"}
+        title={t("add.paymentN", { n: form.installmentDateIndex + 1 })}
+        onClose={close}
+      >
+        <DateTimePicker
+          value={fromCalendarDate(
+            form.installmentDates[form.installmentDateIndex] ?? form.firstDateCal,
+          )}
+          mode="date"
+          display="spinner"
+          themeVariant={scheme}
+          textColor={colors.text}
+          style={{ height: DATE_WHEEL_HEIGHT }}
+          onChange={(_, d) => {
+            if (d) form.setInstallmentDate(form.installmentDateIndex, toCalendarDate(d));
           }}
         />
       </WheelSheet>

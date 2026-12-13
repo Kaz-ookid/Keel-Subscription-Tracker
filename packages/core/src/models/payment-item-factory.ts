@@ -108,6 +108,10 @@ export interface NewInstallmentInput {
   numberOfInstallments: number;
   recurrence: RecurrenceRule;
   firstInstallmentDate: CalendarDate;
+  /** Due dates set by hand, one per payment (a provider that counts 30 days,
+   *  or follows no rhythm). Used only when there is exactly one per payment;
+   *  otherwise the dates follow the recurrence. */
+  dueDates?: readonly CalendarDate[];
   provider?: BnplProviderId;
   settlementMode: SettlementMode;
   accountId?: string;
@@ -128,11 +132,36 @@ export interface MakeInstallmentContext {
   makeId: () => string;
 }
 
+/** The due dates of a plan that follows its rhythm: the first date (snapped
+ *  to a weekday anchor), then one step of the recurrence per payment. */
+export function installmentDueDates(
+  first: CalendarDate,
+  recurrence: RecurrenceRule,
+  count: number,
+): CalendarDate[] {
+  const start = snapToAnchor(first, recurrence);
+  const dates = [start];
+  while (dates.length < count) dates.push(nextOnGrid(start, recurrence, dates[dates.length - 1]));
+  return dates;
+}
+
+/** True when a plan's stored dates are not the ones its rhythm gives: they
+ *  were set by hand, and "every month" would no longer describe them. */
+export function hasCustomInstallmentDates(schedule: InstallmentSchedule): boolean {
+  const rhythm = installmentDueDates(
+    schedule.firstInstallmentDate,
+    schedule.recurrence,
+    schedule.installments.length,
+  );
+  return schedule.installments.some((inst, i) => inst.dueDate !== rhythm[i]);
+}
+
 /**
  * Build an active INSTALLMENT (BNPL) PaymentItem from form input. Generates the
  * N individual installments up front — the explicit list is what makes
  * "following the X payments" easy. Amounts are an even `splitMoney` of the
- * total (summing back exactly); due dates step from the first by the recurrence.
+ * total (summing back exactly); due dates step from the first by the
+ * recurrence, unless `dueDates` gives them by hand.
  */
 export function makeInstallmentPaymentItem(
   input: NewInstallmentInput,
@@ -141,20 +170,21 @@ export function makeInstallmentPaymentItem(
   const n = Math.max(1, Math.floor(input.numberOfInstallments));
   const parts = splitMoney(input.totalAmount, n);
 
-  const firstInstallmentDate = snapToAnchor(input.firstInstallmentDate, input.recurrence);
-  const installments: Installment[] = [];
-  let due = firstInstallmentDate;
-  for (let i = 0; i < n; i++) {
-    installments.push({
-      id: ctx.makeId(),
-      installmentScheduleId: ctx.id,
-      index: i + 1,
-      dueDate: due,
-      amount: parts[i],
-      status: "upcoming",
-    });
-    due = nextOnGrid(firstInstallmentDate, input.recurrence, due);
-  }
+  // Hand-set dates are sorted so payment 1 is always the earliest: marking
+  // "the next payment" walks the list by index.
+  const dueDates =
+    input.dueDates?.length === n
+      ? [...input.dueDates].sort()
+      : installmentDueDates(input.firstInstallmentDate, input.recurrence, n);
+  const firstInstallmentDate = dueDates[0];
+  const installments: Installment[] = dueDates.map((dueDate, i) => ({
+    id: ctx.makeId(),
+    installmentScheduleId: ctx.id,
+    index: i + 1,
+    dueDate,
+    amount: parts[i],
+    status: "upcoming",
+  }));
 
   const schedule: InstallmentSchedule = {
     kind: "INSTALLMENT",
