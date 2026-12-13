@@ -734,6 +734,13 @@ describe("buildKeelReadsPrompt", () => {
     ).toContain("a plain $ means USD");
   });
 
+  it("leaves a split plan's dates to the code: only the copy-paste prompt asks for them", () => {
+    expect(prompt).not.toContain("dueDates");
+    expect(
+      buildImportPrompt({ today: calendarDate("2026-10-11"), defaultCurrency: "EUR" }),
+    ).toContain('split_payment "dueDates"');
+  });
+
   it("teaches documents: policies, OCR layout, the blanked-out marker", () => {
     expect(prompt).toContain("insurance policies, contracts, invoices");
     expect(prompt).toContain('"[removed]" marks a personal detail');
@@ -827,6 +834,30 @@ describe("buildKeelReadsPrompt", () => {
     expect(enRetard.drafts[0]?.settlePast).toBe(false);
     // A pasted answer has no material: the flag stands as the user's own AI wrote it.
     expect(parseImportDocument(JSON.stringify(answer), ctx).drafts[0]?.settlePast).toBe(false);
+  });
+
+  it("keeps the dates a split plan states", () => {
+    const item = { type: "split_payment", name: "Atelier Brumaire", total: 120, installments: 3 };
+    const dates = (answer: object, material?: string) => {
+      const draft = parseImportDocument(JSON.stringify({ items: [answer] }), { ...ctx, material })
+        .drafts[0] as SplitImportDraft;
+      expect(draft.assumedFields.includes("firstDate")).toBe(!draft.input.dueDates);
+      if (draft.input.dueDates) {
+        expect(draft.input.firstInstallmentDate).toBe(draft.input.dueDates[0]);
+      }
+      return draft.input.dueDates;
+    };
+    // Keel reads it: the schedule sits in the material.
+    const material =
+      "Atelier Brumaire, 3 paiements\n40,00 € le 8 octobre 2026\n40,00 € le 7 novembre 2026\n40,00 € le 7 décembre 2026";
+    expect(dates(item, material)).toEqual(["2026-10-08", "2026-11-07", "2026-12-07"]);
+    // The user's own AI: the answer lists them.
+    const listed = ["2026-10-08", "2026-11-07", "2026-12-07"];
+    expect(dates({ ...item, dueDates: [...listed].reverse() })).toEqual(listed);
+    // One date short, or a broken one: the cadence decides.
+    expect(dates({ ...item, dueDates: listed.slice(1) })).toBeUndefined();
+    expect(dates({ ...item, dueDates: ["2026-10-08", "soon", "2026-12-07"] })).toBeUndefined();
+    expect(dates(item)).toBeUndefined();
   });
 
   it("names what it could not read", () => {

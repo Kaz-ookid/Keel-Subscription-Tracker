@@ -61,9 +61,10 @@ Italian, Polish
 - The reading itself is done either by Apple's cloud model (Private Cloud
   Compute, opt-in, iOS 27) or by an AI you already use, with instructions
   Keel generates. What the model leaves out, Keel reads off your own
-  lines: prices, currencies, cycles, dates, payment mode. Every result
-  lands on a review screen, grouped by account, before it is saved. AI is
-  optional and switches off completely.
+  lines: prices, currencies, cycles, dates, payment mode. A split plan
+  keeps the payment dates written on its schedule. Every result lands on a
+  review screen, grouped by account, before it is saved. AI is optional and
+  switches off completely.
 
 **Keep it yours**
 

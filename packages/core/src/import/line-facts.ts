@@ -99,19 +99,21 @@ const UNIT_OF = (word: string): RecurrenceRule["unit"] =>
       : "month";
 
 const MONTHS: readonly (readonly string[])[] = [
-  ["january", "jan", "janvier", "januar"],
-  ["february", "feb", "février", "fevrier", "fév", "februar"],
-  ["march", "mar", "mars", "märz", "maerz"],
-  ["april", "apr", "avril"],
-  ["may", "mai"],
-  ["june", "jun", "juin", "juni"],
-  ["july", "jul", "juillet", "juli"],
-  ["august", "aug", "août", "aout"],
-  ["september", "sep", "sept", "septembre"],
-  ["october", "oct", "octobre", "oktober", "okt"],
-  ["november", "nov", "novembre"],
-  ["december", "dec", "décembre", "decembre", "déc", "dezember", "dez"],
+  ["january", "jan", "janvier", "januar", "gennaio", "stycznia"],
+  ["february", "feb", "février", "fevrier", "fév", "februar", "febbraio", "lutego"],
+  ["march", "mar", "mars", "märz", "maerz", "marzo", "marca"],
+  ["april", "apr", "avril", "aprile", "kwietnia"],
+  ["may", "mai", "maggio", "maja"],
+  ["june", "jun", "juin", "juni", "giugno", "czerwca"],
+  ["july", "jul", "juillet", "juli", "luglio", "lipca"],
+  ["august", "aug", "août", "aout", "agosto", "sierpnia"],
+  ["september", "sep", "sept", "septembre", "settembre", "września"],
+  ["october", "oct", "octobre", "oktober", "okt", "ottobre", "października"],
+  ["november", "nov", "novembre", "listopada"],
+  ["december", "dec", "décembre", "decembre", "déc", "dezember", "dez", "dicembre", "grudnia"],
 ];
+// shortcut: Italian and Polish months by full name only; their short forms
+// ("ago", "set", "sie") are everyday words, add them if a schedule needs one.
 const MONTH_WORD = MONTHS.flat()
   .sort((a, b) => b.length - a.length)
   .join("|");
@@ -187,6 +189,40 @@ function readFirstDate(line: string, billingDay: number | undefined): CalendarDa
   if (day === undefined && monthYear) day = 1;
   if (day === undefined || month === undefined || year === undefined) return undefined;
   return toDate(year, month, day);
+}
+
+const TODAY_WORDS = /\b(?:today|aujourd['’]hui|heute|oggi|dzi[sś])/i;
+
+/** The due dates a payment schedule states, one per payment ("79,65 € le
+ *  7 novembre 2026"): `count` lines in a row, each with an amount and a full
+ *  date, whose amounts add up to `total`. The sum is what tells a schedule
+ *  from a statement or from another plan in the same material. A line that
+ *  says "today" counts as a payment only when the dated lines alone do not
+ *  make the plan (it often repeats the first one). */
+export function readScheduleDates(
+  material: string,
+  count: number,
+  total: number,
+  today: CalendarDate,
+): CalendarDate[] | undefined {
+  if (count < 2) return undefined;
+  const entries: { cents: number; date: CalendarDate; stated: boolean }[] = [];
+  for (const line of material.split("\n")) {
+    const money = readMoneyFigure(line);
+    if (!money) continue;
+    const cents = Math.round(money.amount * 100);
+    const date = readFirstDate(line, undefined);
+    if (date) entries.push({ cents, date, stated: true });
+    else if (TODAY_WORDS.test(line)) entries.push({ cents, date: today, stated: false });
+  }
+  const target = Math.round(total * 100);
+  for (const pool of [entries.filter((e) => e.stated), entries]) {
+    for (let i = 0; i + count <= pool.length; i++) {
+      const run = pool.slice(i, i + count);
+      if (run.reduce((sum, e) => sum + e.cents, 0) === target) return run.map((e) => e.date);
+    }
+  }
+  return undefined;
 }
 
 /** Everything one typed line states, by pattern. */

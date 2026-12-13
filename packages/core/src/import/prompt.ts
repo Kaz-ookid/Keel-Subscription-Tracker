@@ -32,7 +32,7 @@ export interface ImportPromptContext {
 export function buildImportPrompt({ today }: ImportPromptContext): string {
   return `${CONVERSATION_HEADER}
 
-${rules(today)}
+${rules(today, SPLIT_DATES_RULE)}
 
 The user's material follows; remember to gather first and only produce the file when they say they are done.`;
 }
@@ -55,7 +55,13 @@ HOW THE CONVERSATION GOES (important):
 
 const KEEL_READS_HEADER = `You are reading material someone handed to the Keel app so it can import their recurring payments (import format v${IMPORT_FORMAT_VERSION}). Everything arrives at once: typed notes and the text read off screenshots and documents (receipts, confirmation emails, app subscription pages, banking apps, monthly statements, insurance policies, contracts, invoices, an export from another tracker, sometimes a photographed paper). That text comes from OCR: a label and its value can land on separate lines, words can be misspelled, and "[removed]" marks a personal detail the app blanked out on purpose (it is never part of a name). Read all of it and produce the items; do not ask questions, do not explain.`;
 
-function rules(today: CalendarDate): string {
+// Only for the user's own AI, which sees the screenshot Keel never does. Keel
+// reads its own material's schedule in code (readScheduleDates), and its
+// native schema stays short on purpose.
+const SPLIT_DATES_RULE = `
+- split_payment "dueDates": ["YYYY-MM-DD", ...], one per payment in order, ONLY when the input lists the date of each payment (a schedule: "50 on 8 October, 50 on 7 November"). Copy the dates as written, never compute them.`;
+
+function rules(today: CalendarDate, splitDates = ""): string {
   return `WHAT COUNTS AS AN ITEM - reason about it, especially in bank statements:
 - Keel tracks RECURRING commitments (subscriptions, bills, rent, insurance) and fixed instalment plans (pay in 4, BNPL). One-time spending does not belong: groceries, restaurants, shops, a single transfer.
 - A monthly bank or card statement mixes both. Take what recurs: a known subscription brand (Netflix, a gym, an insurer, a telecom), the same merchant with the same amount at a steady rhythm, anything labelled as a direct debit or standing order. Leave out the one-offs.
@@ -92,7 +98,7 @@ Optional fields, to include ONLY when the input supports them:
 - subscription "anchor": {"week":1-5,"weekday":0-6} for "1st Thursday" rules (weekday 0=Sunday..4=Thursday..6=Saturday; week 1=first..5=last); monthly only.
 - "weekendShift": "before" or "after" ONLY when the person says the bank never charges on weekends (before = the Friday before, after = the Monday after).
 - subscription "priceChange": {"newAmount":N,"on":"YYYY-MM-DD"} for a future price change. Use it for trials (amount 0 now → newAmount on the date) AND plain increases/decreases ("goes up to 170 on 26.12.2027"). Today is ${today}, only for reading such stated dates.
-- split_payment "installments": N (how many payments); "provider": one of paypal_pay_in_x, klarna, afterpay, alma, oney, cb_nx, other ("PayPal"→paypal_pay_in_x, generic card plan→cb_nx).
+- split_payment "installments": N (how many payments); "provider": one of paypal_pay_in_x, klarna, afterpay, alma, oney, cb_nx, other ("PayPal"→paypal_pay_in_x, generic card plan→cb_nx).${splitDates}
 
 Rules for the final answer:
 - Output valid JSON only, with the exact field names above.

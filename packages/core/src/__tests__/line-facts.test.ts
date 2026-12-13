@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { calendarDate } from "../primitives/temporal";
 import {
   condenseDocument,
   findSourceLine,
@@ -8,6 +9,7 @@ import {
   readDocumentFacts,
   readLineFacts,
   readMoneyFigure,
+  readScheduleDates,
 } from "../import/line-facts";
 
 describe("readMoneyFigure", () => {
@@ -261,5 +263,57 @@ describe("readDocumentAmount", () => {
       ),
     ).toEqual({ amount: 164.15, currency: "CHF" });
     expect(readDocumentAmount("Conditions générales\nhttps://doc.example")).toBeNull();
+  });
+});
+
+describe("readScheduleDates", () => {
+  const today = calendarDate("2026-10-08");
+  // Invented purchase, laid out like a French pay-in-4 schedule.
+  const schedule = [
+    "Votre achat de 318,61 € EUR auprès de Atelier Brumaire a été divisé en 4 paiements plus petits.",
+    "Montant de la transaction 318,61 € EUR",
+    "Total 318,61 € EUR",
+    "79,66 € EUR à régler aujourd'hui",
+    "79,66 € EUR le 8 octobre 2026",
+    "79,65 € EUR le 7 novembre 2026",
+    "79,65 € EUR le 7 décembre 2026",
+    "79,65 € EUR le 6 janvier 2027",
+  ].join("\n");
+
+  it('reads each payment\'s date, and does not count "today" twice', () => {
+    expect(readScheduleDates(schedule, 4, 318.61, today)).toEqual([
+      "2026-10-08",
+      "2026-11-07",
+      "2026-12-07",
+      "2027-01-06",
+    ]);
+  });
+
+  it('takes "today" as the first payment when the dated lines are one short', () => {
+    const text = "Oggi 40,00 €\n7 novembre 2026 40,00 €\n07/12/2026 40,00 €";
+    expect(readScheduleDates(text, 3, 120, today)).toEqual([
+      "2026-10-08",
+      "2026-11-07",
+      "2026-12-07",
+    ]);
+  });
+
+  it("reads nothing when the dated amounts do not make the total", () => {
+    const statement =
+      "03.10.2026 Coop 42,10 CHF\n04.10.2026 Migros 18,00 CHF\n05.10.2026 SBB 7,60 CHF";
+    expect(readScheduleDates(statement, 3, 120, today)).toBeUndefined();
+    expect(readScheduleDates(schedule, 3, 318.61, today)).toBeUndefined();
+  });
+
+  it("gives two plans in one material their own dates", () => {
+    const other = "25,00 € le 10 octobre 2026\n25,00 € le 9 novembre 2026";
+    const both = `${schedule}\n${other}`;
+    expect(readScheduleDates(both, 2, 50, today)).toEqual(["2026-10-10", "2026-11-09"]);
+    expect(readScheduleDates(both, 4, 318.61, today)?.[3]).toBe("2027-01-06");
+  });
+
+  it("reads Italian and Polish month names", () => {
+    const text = "50,00 € il 12 gennaio 2027\n50,00 zł 11 lutego 2027";
+    expect(readScheduleDates(text, 2, 100, today)).toEqual(["2027-01-12", "2027-02-11"]);
   });
 });

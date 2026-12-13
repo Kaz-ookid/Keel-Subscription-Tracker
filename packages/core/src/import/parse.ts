@@ -22,6 +22,7 @@ import {
   readDocumentAmount,
   readDocumentFacts,
   readLineFacts,
+  readScheduleDates,
   type LineFacts,
 } from "./line-facts";
 import { IMPORT_FIELD_NAMES } from "./types";
@@ -371,12 +372,31 @@ function parseItem(
     if (total === undefined || total <= 0) return null;
     if (installments === undefined || installments < 1) return null;
     const cadence = reader.cadence(item.cadence ?? facts.cadence);
+    const count = Math.floor(installments);
+    // Each payment's own date: the list the model states (one valid date per
+    // payment), else the schedule the material spells out. Neither: the
+    // dates follow the cadence.
+    const listed: unknown[] = Array.isArray(item.dueDates) ? item.dueDates : [];
+    const stated = listed.filter(
+      (d): d is CalendarDate => typeof d === "string" && isCalendarDate(d),
+    );
+    // In date order, so the first payment is the earliest (the review and
+    // the form read it from firstInstallmentDate).
+    const dueDates = (
+      stated.length === count && listed.length === count
+        ? stated
+        : ctx.material
+          ? readScheduleDates(ctx.material, count, total, ctx.today)
+          : undefined
+    )?.sort();
+    if (dueDates) reader.assumed.delete("firstDate");
     const input: NewInstallmentInput = {
       ...common,
       totalAmount: fromMajor(total, currency),
-      numberOfInstallments: Math.floor(installments),
+      numberOfInstallments: count,
       recurrence: cadence,
-      firstInstallmentDate: firstDate,
+      firstInstallmentDate: dueDates?.[0] ?? firstDate,
+      ...(dueDates && { dueDates }),
       weekendShift: reader.weekendShift(item.weekendShift),
       provider: reader.provider(item.provider),
     };

@@ -89,6 +89,8 @@ export interface ImportSplitPaymentItem extends ImportItemCommon {
   /** Full purchase price, main units. */
   total: number;
   installments: number;
+  /** One "YYYY-MM-DD" per payment, when the input lists each payment's date. */
+  dueDates?: string[];
   provider?: string;
 }
 
