@@ -93,9 +93,14 @@ function createStyles(colors: ThemeColors) {
     rowTextBlock: { flex: 1, gap: 2 },
     rowLabel: { ...typography.body, color: colors.text },
     rowHint: { ...typography.caption, color: colors.mutedText },
+    // A long value ("Off in iOS Settings") wraps on its own side; without
+    // the cap it took the whole row and broke the label letter by letter.
     rowValue: {
       ...typography.body,
       color: colors.mutedText,
+      flexShrink: 1,
+      maxWidth: "55%",
+      textAlign: "right",
     },
     rowDivider: {
       borderTopWidth: StyleSheet.hairlineWidth,
