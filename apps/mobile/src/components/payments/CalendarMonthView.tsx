@@ -3,7 +3,9 @@
 // something is overdue — so the calendar tells the month's story, not just
 // its schedule. Tapping a day opens its charges below (the same pattern as
 // tapping a bar on the Insights year chart). Past months read the ledger,
-// the future is projected — the same sources as the list view.
+// the future is projected — the same sources as the list view. The account
+// chips highlight: every charge stays on its day, the ones outside the
+// selection fade, and the totals count the selection only.
 //
 // Month changes ride a native pager (the same physics as the Upcoming ↔ All
 // swipe): the neighbor month is really under your finger, the gesture can be
@@ -27,6 +29,12 @@ import PagerView from "react-native-pager-view";
 import { monthFull, weekdayShort } from "../../i18n/dates";
 import { monthShifted } from "../../lib/dates";
 import { useAppData } from "../../state/app-state";
+import {
+  AccountChipsRow,
+  ALL_ACCOUNTS,
+  inAccounts,
+  type AccountSelection,
+} from "./AccountChipsRow";
 import { monthCharges, monthWeeks, type DayCharge } from "./calendar-month-data";
 import {
   emphasis,
@@ -53,8 +61,9 @@ export function CalendarMonthView({ onOpenHarbor }: { onOpenHarbor?: () => void 
   // Also subscribes the view to language changes for the date helpers.
   const { t } = useTranslation();
   const styles = useStyles(createStyles);
-  const { items, occurrences, categories, displayCurrency, rates } = useAppData();
+  const { items, occurrences, categories, accounts, displayCurrency, rates } = useAppData();
   const asOf = today();
+  const [accountsOn, setAccountsOn] = useState(ALL_ACCOUNTS);
   const [offset, setOffset] = useState(0);
   const [selectedDay, setSelectedDay] = useState<CalendarDate | null>(asOf);
   const pagerRef = useRef<PagerView>(null);
@@ -71,7 +80,9 @@ export function CalendarMonthView({ onOpenHarbor }: { onOpenHarbor?: () => void 
   // The center month's charges back the header total and the day detail card
   // (each pager page computes its own copy for display). Cheap at this scale,
   // so plain recomputation — no memo to fight the compiler over.
-  const charges = monthCharges(items, occurrences, monthKey, monthEnd, asOf);
+  const charges = monthCharges(items, occurrences, monthKey, monthEnd, asOf).filter((c) =>
+    inAccounts(accountsOn, c.accountId),
+  );
   const byDay = new Map<string, DayCharge[]>();
   for (const c of charges) {
     const list = byDay.get(c.dueDate);
@@ -142,6 +153,8 @@ export function CalendarMonthView({ onOpenHarbor }: { onOpenHarbor?: () => void 
         )}
       </View>
 
+      <AccountChipsRow accounts={accounts} selected={accountsOn} onSelect={setAccountsOn} />
+
       <PagerView
         ref={pagerRef}
         style={{ height: gridHeight }}
@@ -163,6 +176,7 @@ export function CalendarMonthView({ onOpenHarbor }: { onOpenHarbor?: () => void 
                   asOf={asOf}
                   selectedDay={selectedDay}
                   onSelectDay={onSelectDay}
+                  accountsOn={accountsOn}
                 />
               )}
             </View>
@@ -246,11 +260,13 @@ const MonthGrid = memo(function MonthGrid({
   asOf,
   selectedDay,
   onSelectDay,
+  accountsOn,
 }: {
   offset: number;
   asOf: CalendarDate;
   selectedDay: CalendarDate | null;
   onSelectDay: (date: CalendarDate) => void;
+  accountsOn: AccountSelection;
 }) {
   const { colors } = useTheme();
   const styles = useStyles(createStyles);
@@ -260,11 +276,15 @@ const MonthGrid = memo(function MonthGrid({
   const monthEnd = endOfMonth(monthStart);
   const monthKey = monthStart.slice(0, 7);
 
+  // The selection's charges come first on a day, so its badges are the ones
+  // shown when a day holds more than fit.
+  const on = (c: DayCharge) => inAccounts(accountsOn, c.accountId);
   const byDay = new Map<string, DayCharge[]>();
   for (const c of monthCharges(items, occurrences, monthKey, monthEnd, asOf)) {
     const list = byDay.get(c.dueDate);
-    if (list) list.push(c);
-    else byDay.set(c.dueDate, [c]);
+    if (!list) byDay.set(c.dueDate, [c]);
+    else if (on(c)) list.splice(list.filter(on).length, 0, c);
+    else list.push(c);
   }
   const weeks = monthWeeks(monthStart, monthEnd);
 
@@ -284,7 +304,7 @@ const MonthGrid = memo(function MonthGrid({
             const dayCharges = byDay.get(date) ?? [];
             const isToday = date === asOf;
             const isSelected = date === selectedDay;
-            const hasOverdue = dayCharges.some((c) => c.overdue);
+            const hasOverdue = dayCharges.some((c) => c.overdue && on(c));
             return (
               <Pressable
                 key={date}
@@ -292,7 +312,7 @@ const MonthGrid = memo(function MonthGrid({
                 // An empty day has nothing to show: not tappable — tapping
                 // it only moved the highlight onto a blank, which read as
                 // the calendar doing nothing.
-                disabled={dayCharges.length === 0}
+                disabled={!dayCharges.some(on)}
                 onPress={() => onSelectDay(date)}
               >
                 {/* Today wears a ring; the overdue tint never overrides
@@ -311,7 +331,10 @@ const MonthGrid = memo(function MonthGrid({
                   {dayCharges.slice(0, 2).map((c) => {
                     const category = categories.find((cat) => cat.id === c.categoryId);
                     return (
-                      <View key={c.key} style={c.paid && styles.paidBadge}>
+                      <View
+                        key={c.key}
+                        style={!on(c) ? styles.offBadge : c.paid && styles.paidBadge}
+                      >
                         <BrandBadge
                           domain={c.domain}
                           icon={c.icon ?? category?.icon}
@@ -415,6 +438,8 @@ function createStyles(colors: ThemeColors) {
       paddingHorizontal: 1,
     },
     paidBadge: { opacity: emphasis.dim },
+    // Outside the account selection: fainter than a paid charge, still there.
+    offBadge: { opacity: 0.18 },
     moreBadge: { ...typography.caption, fontSize: 10, color: colors.mutedText },
     detailHeader: {
       flexDirection: "row",

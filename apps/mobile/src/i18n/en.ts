@@ -247,6 +247,7 @@ export const en = {
   },
   upcoming: {
     heroNeeds: "{{name}} needs",
+    heroSelection: "Selected accounts need",
     heroNoAccount: "Not tied to an account",
     heroDueThisMonth: "Due this month",
     heroBy: "by {{date}}",
@@ -827,7 +828,7 @@ export const en = {
     groupUnderstand: "Understand",
     viewsTitle: "Three views of the same money",
     viewsBody:
-      "Upcoming for the timeline, All for the full catalog, Calendar for the month grid. Same data, different questions.",
+      "Upcoming for the timeline, All for the full catalog, Calendar for the month grid. Same data, different questions. The account chips narrow each view to one account or several.",
     insightsTitle: "Charts, past and future",
     insightsBody:
       "Monthly history and forecast, spending by category and by account, and every price change on record.",

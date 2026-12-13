@@ -247,6 +247,7 @@ export const de: typeof en = {
   },
   upcoming: {
     heroNeeds: "{{name}} braucht",
+    heroSelection: "Die gewählten Konten brauchen",
     heroNoAccount: "Keinem Konto zugeordnet",
     heroDueThisMonth: "Diesen Monat fällig",
     heroBy: "bis {{date}}",
@@ -834,7 +835,7 @@ export const de: typeof en = {
     groupUnderstand: "Verstehen",
     viewsTitle: "Drei Ansichten desselben Geldes",
     viewsBody:
-      "„Anstehend“ zeigt den Zeitverlauf, „Alle“ die ganze Liste, der Kalender den Monat. Dieselben Daten, andere Fragen.",
+      "„Anstehend“ zeigt den Zeitverlauf, „Alle“ die ganze Liste, der Kalender den Monat. Dieselben Daten, andere Fragen. Mit den Konto-Chips zeigst du in jeder Ansicht ein Konto oder mehrere.",
     insightsTitle: "Diagramme: Rückblick und Ausblick",
     insightsBody:
       "Monatsverlauf und Prognose, Ausgaben nach Kategorie und Konto, und jede erfasste Preisänderung.",

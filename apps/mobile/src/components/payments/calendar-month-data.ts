@@ -24,6 +24,8 @@ export interface DayCharge {
   color?: string;
   icon?: string;
   categoryId?: string;
+  /** The account the charge leaves (the calendar's account chips read it). */
+  accountId?: string;
   paid: boolean;
   overdue: boolean;
   installmentIndex?: number;
@@ -58,6 +60,7 @@ export function monthCharges(
           color: item.color,
           icon: item.icon,
           categoryId: item.categoryId,
+          accountId: item.accountId,
           paid: true,
           overdue: false,
         },
@@ -82,6 +85,7 @@ export function monthCharges(
           color: item.color,
           icon: item.icon,
           categoryId: item.categoryId,
+          accountId: item.accountId,
           paid: true,
           overdue: false,
           installmentIndex: inst.index,
@@ -100,6 +104,7 @@ export function monthCharges(
         color: c.color,
         icon: c.icon,
         categoryId: c.categoryId,
+        accountId: c.accountId,
         paid: false,
         overdue: c.dueDate < asOf,
         installmentIndex: c.installmentIndex,

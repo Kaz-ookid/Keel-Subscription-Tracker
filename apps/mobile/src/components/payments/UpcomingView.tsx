@@ -30,7 +30,7 @@ import { useRatingPrompt } from "../../lib/rating";
 import Animated from "react-native-reanimated";
 
 import { foldIn, foldOut } from "../../lib/motion";
-import { AccountChipsRow } from "./AccountChipsRow";
+import { AccountChipsRow, ALL_ACCOUNTS, inAccounts } from "./AccountChipsRow";
 import { EmptyState } from "../ui/EmptyState";
 import { Fold } from "../ui/Fold";
 import { SectionDivider } from "../ui/SectionDivider";
@@ -76,7 +76,7 @@ export function UpcomingView({ resetSignal }: { resetSignal?: number }) {
   const totals = (values: Parameters<typeof formatTotalsIn>[0]) =>
     formatTotalsIn(values, displayCurrency, rates);
   // "all" | "none" (no account) | an account id.
-  const [filter, setFilter] = useState("all");
+  const [accountsOn, setAccountsOn] = useState(ALL_ACCOUNTS);
   // Next month stays one tap away — the daily view is about THIS month.
   const [nextMonthOpen, setNextMonthOpen] = useState(false);
   // Symmetric: what's already settled this month folds away at the top.
@@ -102,10 +102,7 @@ export function UpcomingView({ resetSignal }: { resetSignal?: number }) {
     );
   }
 
-  const filtered =
-    filter === "all"
-      ? allCharges
-      : allCharges.filter((c) => (filter === "none" ? !c.accountId : c.accountId === filter));
+  const filtered = allCharges.filter((c) => inAccounts(accountsOn, c.accountId));
 
   // The earliest projected charge per item — "Mark paid" only acts on that one
   // (recording a payment / marking the next installment always hits it).
@@ -181,12 +178,11 @@ export function UpcomingView({ resetSignal }: { resetSignal?: number }) {
   latestSettled.forEach((e) => {
     if (e.scheduleType === "INSTALLMENT" || e.settlementMode === "manual") e.undoable = true;
   });
-  const settledFiltered =
-    filter === "all"
-      ? settled
-      : settled.filter((c) => (filter === "none" ? !c.accountId : c.accountId === filter));
+  const settledFiltered = settled.filter((c) => inAccounts(accountsOn, c.accountId));
 
-  const selectedAccount = accounts.find((a) => a.id === filter);
+  // One account on its own gets its name in the hero; several share a line.
+  const selectedAccount =
+    accountsOn.size === 1 ? accounts.find((a) => accountsOn.has(a.id)) : undefined;
   const dueThisMonth = sumByCurrency(
     filtered.filter((c) => c.dueDate <= monthEnd).map((c) => c.amount),
   );
@@ -312,14 +308,17 @@ export function UpcomingView({ resetSignal }: { resetSignal?: number }) {
 
   const heroLabel = selectedAccount
     ? t("upcoming.heroNeeds", { name: selectedAccount.name })
-    : filter === "none"
-      ? t("upcoming.heroNoAccount")
-      : t("upcoming.heroDueThisMonth");
-  const heroSub = selectedAccount
-    ? t("upcoming.heroBy", { date: formatCalendarDate(monthEnd) })
-    : dueNextMonth.length > 0
-      ? t("upcoming.heroThen", { amount: totals(dueNextMonth), month: monthNameOf(windowEnd) })
-      : t("upcoming.heroNothingNext", { month: monthNameOf(windowEnd) });
+    : accountsOn.size > 1
+      ? t("upcoming.heroSelection")
+      : accountsOn.size === 1
+        ? t("upcoming.heroNoAccount")
+        : t("upcoming.heroDueThisMonth");
+  const heroSub =
+    selectedAccount || accountsOn.size > 1
+      ? t("upcoming.heroBy", { date: formatCalendarDate(monthEnd) })
+      : dueNextMonth.length > 0
+        ? t("upcoming.heroThen", { amount: totals(dueNextMonth), month: monthNameOf(windowEnd) })
+        : t("upcoming.heroNothingNext", { month: monthNameOf(windowEnd) });
 
   const header = (
     <View style={styles.header}>
@@ -329,7 +328,7 @@ export function UpcomingView({ resetSignal }: { resetSignal?: number }) {
         sub={heroSub}
       />
 
-      <AccountChipsRow accounts={accounts} filter={filter} onFilter={setFilter} />
+      <AccountChipsRow accounts={accounts} selected={accountsOn} onSelect={setAccountsOn} />
     </View>
   );
 

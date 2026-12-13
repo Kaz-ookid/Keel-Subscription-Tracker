@@ -26,7 +26,7 @@ import { amountInDisplay } from "../../lib/money-display";
 import { pendingFormParams } from "../../lib/suggestions";
 import { useAppActions, useAppData } from "../../state/app-state";
 import { radius, spacing, type ThemeColors, typography, useStyles, useTheme } from "../../theme";
-import { AccountChipsRow } from "./AccountChipsRow";
+import { AccountChipsRow, ALL_ACCOUNTS, inAccounts } from "./AccountChipsRow";
 import { BrandBadge } from "../BrandBadge";
 import { HeroCard } from "../HeroCard";
 import { SubscriptionRow } from "../SubscriptionRow";
@@ -112,7 +112,7 @@ export function SubscriptionsView() {
     () => new Set<StatusKey>(["ongoing", "paused", "done"]),
   );
   // Same account lens as Upcoming: "all" | "none" | an account id.
-  const [accountFilter, setAccountFilter] = useState("all");
+  const [accountsOn, setAccountsOn] = useState(ALL_ACCOUNTS);
   const toggleStatus = (key: StatusKey) =>
     setShown((prev) => {
       const next = new Set(prev);
@@ -167,13 +167,7 @@ export function SubscriptionsView() {
   // where "next charge" would reorder the list all the time.
   const sorted = items
     .filter((i) => shown.has(statusOf(i)))
-    .filter((i) =>
-      accountFilter === "all"
-        ? true
-        : accountFilter === "none"
-          ? !i.accountId
-          : i.accountId === accountFilter,
-    )
+    .filter((i) => inAccounts(accountsOn, i.accountId))
     .sort((a, b) => {
       const doneA = isPaymentItemComplete(a) ? 1 : 0;
       const doneB = isPaymentItemComplete(b) ? 1 : 0;
@@ -292,7 +286,7 @@ export function SubscriptionsView() {
             )}
           </View>
 
-          <AccountChipsRow accounts={accounts} filter={accountFilter} onFilter={setAccountFilter} />
+          <AccountChipsRow accounts={accounts} selected={accountsOn} onSelect={setAccountsOn} />
 
           {/* Status filter (§9h) on the left; the current order on the right. */}
           <View style={styles.filterRow}>

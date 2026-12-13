@@ -284,6 +284,7 @@ const translation = {
   },
   upcoming: {
     heroNeeds: "{{name}} potrzebuje",
+    heroSelection: "Wybrane konta potrzebują",
     heroNoAccount: "Bez przypisanego konta",
     heroDueThisMonth: "Do zapłaty w tym miesiącu",
     heroBy: "do {{date}}",
@@ -897,7 +898,7 @@ const translation = {
     groupUnderstand: "Przegląd i analiza",
     viewsTitle: "Trzy widoki tych samych pieniędzy",
     viewsBody:
-      "Nadchodzące to oś czasu, Wszystkie to pełna lista, Kalendarz to siatka miesiąca. Te same dane, inne pytania.",
+      "Nadchodzące to oś czasu, Wszystkie to pełna lista, Kalendarz to siatka miesiąca. Te same dane, inne pytania. Filtry kont zawężają każdy widok do jednego lub kilku kont.",
     insightsTitle: "Wykresy, wstecz i naprzód",
     insightsBody:
       "Historia miesięczna i prognoza, wydatki według kategorii i konta, i każda zapisana zmiana ceny.",

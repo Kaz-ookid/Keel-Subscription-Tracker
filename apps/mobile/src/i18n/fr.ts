@@ -245,6 +245,7 @@ export const fr: typeof en = {
   },
   upcoming: {
     heroNeeds: "{{name}} doit couvrir",
+    heroSelection: "Les comptes choisis doivent couvrir",
     heroNoAccount: "Sans compte associé",
     heroDueThisMonth: "Dû ce mois-ci",
     heroBy: "d'ici le {{date}}",
@@ -835,7 +836,7 @@ export const fr: typeof en = {
     groupUnderstand: "Comprendre",
     viewsTitle: "Trois vues des mêmes paiements",
     viewsBody:
-      "À venir pour la chronologie, Tout pour la liste complète, Calendrier pour la grille du mois. Les mêmes données, pour des questions différentes.",
+      "À venir pour la chronologie, Tout pour la liste complète, Calendrier pour la grille du mois. Les mêmes données, pour des questions différentes. Les pastilles de comptes limitent chaque vue à un ou plusieurs comptes.",
     insightsTitle: "Graphiques, passé et futur",
     insightsBody:
       "Historique mensuel et prévisions, dépenses par catégorie et par compte, et chaque changement de prix enregistré.",

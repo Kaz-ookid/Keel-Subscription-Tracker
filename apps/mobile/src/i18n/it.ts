@@ -246,6 +246,7 @@ export const it: typeof en = {
   },
   upcoming: {
     heroNeeds: "Su {{name}} servono",
+    heroSelection: "Sui conti scelti servono",
     heroNoAccount: "Senza conto assegnato",
     heroDueThisMonth: "In scadenza questo mese",
     heroBy: "entro il {{date}}",
@@ -829,7 +830,7 @@ export const it: typeof en = {
     groupUnderstand: "Capire",
     viewsTitle: "Tre viste degli stessi soldi",
     viewsBody:
-      "In arrivo per la linea del tempo, Tutti per l'elenco completo, Calendario per la griglia del mese. Stessi dati, domande diverse.",
+      "In arrivo per la linea del tempo, Tutti per l'elenco completo, Calendario per la griglia del mese. Stessi dati, domande diverse. I filtri dei conti limitano ogni vista a uno o più conti.",
     insightsTitle: "Grafici, passato e futuro",
     insightsBody:
       "Storico mensile e previsioni, spese per categoria e per conto, e ogni variazione di prezzo registrata.",
