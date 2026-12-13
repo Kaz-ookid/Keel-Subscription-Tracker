@@ -49,6 +49,7 @@ interface Props {
 }
 
 const CHART_HEIGHT = 140;
+const READOUT_LINE = 20;
 // The landmarks' headroom: the "now" line starts here so its buoy and label
 // are never clipped by the card's top; bars stop short of the top so the
 // label keeps its room when the biggest month would otherwise fill the
@@ -268,16 +269,21 @@ function createStyles(colors: ThemeColors) {
       alignItems: "baseline",
       justifyContent: "space-between",
     },
+    // One line height for the hint and for a month's readout: the header
+    // keeps its height when a bar is touched, so the bars stay still.
     readoutMonth: {
       ...typography.label,
+      lineHeight: READOUT_LINE,
       color: colors.text,
     },
     readoutAmount: {
       ...typography.label,
+      lineHeight: READOUT_LINE,
       color: colors.text,
     },
     readoutHint: {
       ...typography.caption,
+      lineHeight: READOUT_LINE,
       color: colors.mutedText,
     },
     chartArea: {
