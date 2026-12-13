@@ -46,7 +46,7 @@ Italian, Polish
 
 - Upcoming timeline, full catalog with sort and filters, monthly calendar
   with brand logos on their days. Each view narrows to one account or
-  several; the calendar fades the others and keeps them in place.
+  several.
 - Insights: spending by category and by account, monthly history and
   forecast, price-change log, yearly costs smoothed into the monthly
   baseline, several currencies merged at ECB reference rates.

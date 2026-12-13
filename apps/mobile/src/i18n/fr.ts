@@ -245,7 +245,7 @@ export const fr: typeof en = {
   },
   upcoming: {
     heroNeeds: "{{name}} doit couvrir",
-    heroSelection: "Les comptes choisis doivent couvrir",
+    heroSelection: "Les comptes sélectionnés doivent couvrir",
     heroNoAccount: "Sans compte associé",
     heroDueThisMonth: "Dû ce mois-ci",
     heroBy: "d'ici le {{date}}",

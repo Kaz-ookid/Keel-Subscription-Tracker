@@ -59,6 +59,7 @@ const LENGTH_EXCEPTIONS: Record<Lang, Record<string, string>> = {
     "about.terms": REVIEWED,
     "data.backupHistory": REVIEWED,
     "backups.deleteAll": REVIEWED,
+    "upcoming.heroSelection": "Maxime's wording, 2026-12-13; the hero label can wrap",
   },
   de: {
     "add.todoDoorHint": REVIEWED,

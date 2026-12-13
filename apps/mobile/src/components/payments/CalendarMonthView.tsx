@@ -276,15 +276,13 @@ const MonthGrid = memo(function MonthGrid({
   const monthEnd = endOfMonth(monthStart);
   const monthKey = monthStart.slice(0, 7);
 
-  // The selection's charges come first on a day, so its badges are the ones
-  // shown when a day holds more than fit.
-  const on = (c: DayCharge) => inAccounts(accountsOn, c.accountId);
+  // Only the selected accounts' charges are on the grid.
   const byDay = new Map<string, DayCharge[]>();
   for (const c of monthCharges(items, occurrences, monthKey, monthEnd, asOf)) {
+    if (!inAccounts(accountsOn, c.accountId)) continue;
     const list = byDay.get(c.dueDate);
-    if (!list) byDay.set(c.dueDate, [c]);
-    else if (on(c)) list.splice(list.filter(on).length, 0, c);
-    else list.push(c);
+    if (list) list.push(c);
+    else byDay.set(c.dueDate, [c]);
   }
   const weeks = monthWeeks(monthStart, monthEnd);
 
@@ -304,7 +302,7 @@ const MonthGrid = memo(function MonthGrid({
             const dayCharges = byDay.get(date) ?? [];
             const isToday = date === asOf;
             const isSelected = date === selectedDay;
-            const hasOverdue = dayCharges.some((c) => c.overdue && on(c));
+            const hasOverdue = dayCharges.some((c) => c.overdue);
             return (
               <Pressable
                 key={date}
@@ -312,7 +310,7 @@ const MonthGrid = memo(function MonthGrid({
                 // An empty day has nothing to show: not tappable — tapping
                 // it only moved the highlight onto a blank, which read as
                 // the calendar doing nothing.
-                disabled={!dayCharges.some(on)}
+                disabled={dayCharges.length === 0}
                 onPress={() => onSelectDay(date)}
               >
                 {/* Today wears a ring; the overdue tint never overrides
@@ -331,10 +329,7 @@ const MonthGrid = memo(function MonthGrid({
                   {dayCharges.slice(0, 2).map((c) => {
                     const category = categories.find((cat) => cat.id === c.categoryId);
                     return (
-                      <View
-                        key={c.key}
-                        style={!on(c) ? styles.offBadge : c.paid && styles.paidBadge}
-                      >
+                      <View key={c.key} style={c.paid && styles.paidBadge}>
                         <BrandBadge
                           domain={c.domain}
                           icon={c.icon ?? category?.icon}
@@ -439,7 +434,6 @@ function createStyles(colors: ThemeColors) {
     },
     paidBadge: { opacity: emphasis.dim },
     // Outside the account selection: fainter than a paid charge, still there.
-    offBadge: { opacity: 0.18 },
     moreBadge: { ...typography.caption, fontSize: 10, color: colors.mutedText },
     detailHeader: {
       flexDirection: "row",
