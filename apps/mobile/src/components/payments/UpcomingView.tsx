@@ -176,7 +176,7 @@ export function UpcomingView({ resetSignal }: { resetSignal?: number }) {
     if (!cur || e.dueDate > cur.dueDate) latestSettled.set(e.paymentItemId, e);
   }
   latestSettled.forEach((e) => {
-    if (e.scheduleType === "INSTALLMENT" || e.settlementMode === "manual") e.undoable = true;
+    if (e.settlementMode === "manual") e.undoable = true;
   });
   const settledFiltered = settled.filter((c) => inAccounts(accountsOn, c.accountId));
 

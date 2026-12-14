@@ -686,7 +686,14 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
     const undoInstallmentPaid = (id: string) => {
       setItems((prev) =>
-        prev.map((i) => (i.id === id ? unmarkLastInstallmentPaid(i, { now: now() }) : i)),
+        prev.map((i) =>
+          // Manual plans only, like undoPaid: an automatic installment was
+          // debited, and un-ticking it left a row nothing could tick again
+          // (canMarkPaid refuses automatic items) until the next launch.
+          i.id === id && i.settlementMode === "manual"
+            ? unmarkLastInstallmentPaid(i, { now: now() })
+            : i,
+        ),
       );
     };
 

@@ -419,7 +419,9 @@ export default function ItemScreen() {
                 (acc, i, j) => (COVERED_INSTALLMENT_STATUSES.includes(i.status) ? j : acc),
                 -1,
               );
-              const tappable = isNextOpen || idx === lastCovered;
+              // An automatic plan ticks itself on the due day: nothing to tap.
+              const manual = item.settlementMode === "manual";
+              const tappable = manual && (isNextOpen || idx === lastCovered);
               const onTap = () => {
                 hapticMarkPaid();
                 if (isNextOpen) {
@@ -434,11 +436,7 @@ export default function ItemScreen() {
                   disabled={!tappable}
                   onPress={onTap}
                   accessibilityLabel={
-                    isNextOpen
-                      ? t("common.markPaid")
-                      : idx === lastCovered
-                        ? t("common.undoLast")
-                        : undefined
+                    !tappable ? undefined : isNextOpen ? t("common.markPaid") : t("common.undoLast")
                   }
                 >
                   <Text style={styles.infoLabel}>
@@ -450,17 +448,17 @@ export default function ItemScreen() {
                       name={
                         covered
                           ? "checkmark.circle.fill"
-                          : isNextOpen
+                          : isNextOpen && manual
                             ? "circle"
                             : late
                               ? "exclamationmark.circle"
                               : "clock"
                       }
-                      size={isNextOpen || covered ? 20 : 16}
+                      size={(isNextOpen && manual) || covered ? 20 : 16}
                       tintColor={
                         covered
                           ? colors.tones.success
-                          : isNextOpen
+                          : isNextOpen && manual
                             ? late
                               ? colors.tones.warning
                               : colors.accent
@@ -473,7 +471,9 @@ export default function ItemScreen() {
                 </Pressable>
               );
             })}
-            <Text style={styles.tapHint}>{t("item.tapHint")}</Text>
+            {item.settlementMode === "manual" && (
+              <Text style={styles.tapHint}>{t("item.tapHint")}</Text>
+            )}
           </Card>
         )}
 
