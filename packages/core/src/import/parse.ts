@@ -22,7 +22,7 @@ import {
   readDocumentAmount,
   readDocumentFacts,
   readLineFacts,
-  readScheduleDates,
+  readSchedule,
   type LineFacts,
 } from "./line-facts";
 import { IMPORT_FIELD_NAMES } from "./types";
@@ -373,30 +373,52 @@ function parseItem(
     if (installments === undefined || installments < 1) return null;
     const cadence = reader.cadence(item.cadence ?? facts.cadence);
     const count = Math.floor(installments);
-    // Each payment's own date: the list the model states (one valid date per
-    // payment), else the schedule the material spells out. Neither: the
-    // dates follow the cadence.
+    // Each payment's own date and amount: the lists the model states (one
+    // valid date per payment; amounts that add up to the total), else the
+    // schedule the material spells out. Neither: the dates follow the cadence
+    // and the total is split evenly. In date order, so the first payment is
+    // the earliest (the review and the form read it from firstInstallmentDate).
+    const totalMoney = fromMajor(total, currency);
     const listed: unknown[] = Array.isArray(item.dueDates) ? item.dueDates : [];
-    const stated = listed.filter(
+    const statedDates = listed.filter(
       (d): d is CalendarDate => typeof d === "string" && isCalendarDate(d),
     );
-    // In date order, so the first payment is the earliest (the review and
-    // the form read it from firstInstallmentDate).
-    const dueDates = (
-      stated.length === count && listed.length === count
-        ? stated
-        : ctx.material
-          ? readScheduleDates(ctx.material, count, total, ctx.today)
-          : undefined
-    )?.sort();
+    const statedAmounts = (Array.isArray(item.amounts) ? (item.amounts as unknown[]) : [])
+      .map(asFiniteNumber)
+      .filter((a): a is number => a !== undefined && a >= 0)
+      .map((a) => fromMajor(a, currency));
+    const amountsHold =
+      statedAmounts.length === count &&
+      statedAmounts.reduce((sum, a) => sum + a.amount, 0) === totalMoney.amount;
+    const datesHold = statedDates.length === count && listed.length === count;
+    const read =
+      !datesHold && ctx.material ? readSchedule(ctx.material, count, total, ctx.today) : undefined;
+    const payments = (
+      datesHold
+        ? statedDates.map((dueDate, i) => ({
+            dueDate,
+            amount: amountsHold ? statedAmounts[i] : undefined,
+          }))
+        : read?.map((p) => ({ dueDate: p.dueDate, amount: { amount: p.cents, currency } }))
+    )?.sort((a, b) => (a.dueDate < b.dueDate ? -1 : a.dueDate > b.dueDate ? 1 : 0));
+    const dueDates = payments?.map((p) => p.dueDate);
+    // Amounts stated without dates keep the cadence's order.
+    const amounts = payments
+      ? payments.every((p) => p.amount)
+        ? payments.map((p) => p.amount!)
+        : undefined
+      : amountsHold
+        ? statedAmounts
+        : undefined;
     if (dueDates) reader.assumed.delete("firstDate");
     const input: NewInstallmentInput = {
       ...common,
-      totalAmount: fromMajor(total, currency),
+      totalAmount: totalMoney,
       numberOfInstallments: count,
       recurrence: cadence,
       firstInstallmentDate: dueDates?.[0] ?? firstDate,
       ...(dueDates && { dueDates }),
+      ...(amounts && { amounts }),
       weekendShift: reader.weekendShift(item.weekendShift),
       provider: reader.provider(item.provider),
     };

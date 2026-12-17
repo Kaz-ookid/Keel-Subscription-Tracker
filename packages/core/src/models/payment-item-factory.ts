@@ -112,6 +112,11 @@ export interface NewInstallmentInput {
    *  or follows no rhythm). Used only when there is exactly one per payment;
    *  otherwise the dates follow the recurrence. */
   dueDates?: readonly CalendarDate[];
+  /** Amounts set by hand, one per payment (a provider that puts the odd cent
+   *  last, a larger first payment). Used only when there is exactly one per
+   *  payment and they add up to the total; otherwise the total is split
+   *  evenly. With `dueDates`, amount i belongs to date i. */
+  amounts?: readonly Money[];
   provider?: BnplProviderId;
   settlementMode: SettlementMode;
   accountId?: string;
@@ -156,6 +161,13 @@ export function hasCustomInstallmentDates(schedule: InstallmentSchedule): boolea
   return schedule.installments.some((inst, i) => inst.dueDate !== rhythm[i]);
 }
 
+/** True when a plan's stored amounts are not the even split of its total:
+ *  they were set by hand. */
+export function hasCustomInstallmentAmounts(schedule: InstallmentSchedule): boolean {
+  const even = splitMoney(schedule.totalAmount, schedule.installments.length);
+  return schedule.installments.some((inst, i) => inst.amount.amount !== even[i].amount);
+}
+
 /**
  * Build an active INSTALLMENT (BNPL) PaymentItem from form input. Generates the
  * N individual installments up front — the explicit list is what makes
@@ -168,21 +180,30 @@ export function makeInstallmentPaymentItem(
   ctx: MakeInstallmentContext,
 ): PaymentItem {
   const n = Math.max(1, Math.floor(input.numberOfInstallments));
-  const parts = splitMoney(input.totalAmount, n);
+  const { amount: total, currency } = input.totalAmount;
+  const byHand =
+    input.amounts?.length === n &&
+    input.amounts.every((a) => a.currency === currency && a.amount >= 0) &&
+    input.amounts.reduce((sum, a) => sum + a.amount, 0) === total;
+  const parts = byHand ? input.amounts! : splitMoney(input.totalAmount, n);
 
   // Hand-set dates are sorted so payment 1 is always the earliest: marking
-  // "the next payment" walks the list by index.
-  const dueDates =
+  // "the next payment" walks the list by index. Each amount stays with its
+  // date through the sort.
+  const payments = (
     input.dueDates?.length === n
-      ? [...input.dueDates].sort()
-      : installmentDueDates(input.firstInstallmentDate, input.recurrence, n);
-  const firstInstallmentDate = dueDates[0];
-  const installments: Installment[] = dueDates.map((dueDate, i) => ({
+      ? input.dueDates
+      : installmentDueDates(input.firstInstallmentDate, input.recurrence, n)
+  )
+    .map((dueDate, i) => ({ dueDate, amount: parts[i] }))
+    .sort((a, b) => (a.dueDate < b.dueDate ? -1 : a.dueDate > b.dueDate ? 1 : 0));
+  const firstInstallmentDate = payments[0].dueDate;
+  const installments: Installment[] = payments.map(({ dueDate, amount }, i) => ({
     id: ctx.makeId(),
     installmentScheduleId: ctx.id,
     index: i + 1,
     dueDate,
-    amount: parts[i],
+    amount,
     status: "upcoming",
   }));
 

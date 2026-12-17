@@ -116,6 +116,9 @@ function createFormStyles(colors: ThemeColors) {
       borderColor: colors.hairline,
       borderRadius: radius.sm,
     },
+    // One payment's amount, set by hand: the count field's box, wide enough
+    // for "1234.56".
+    handAmountInput: { width: 104, textAlign: "right", paddingHorizontal: spacing.sm },
     dot: { width: 20, height: 20, borderRadius: 10 },
     swatchGrid: {
       flexDirection: "row",

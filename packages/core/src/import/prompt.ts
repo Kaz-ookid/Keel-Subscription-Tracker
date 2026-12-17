@@ -56,10 +56,10 @@ HOW THE CONVERSATION GOES (important):
 const KEEL_READS_HEADER = `You are reading material someone handed to the Keel app so it can import their recurring payments (import format v${IMPORT_FORMAT_VERSION}). Everything arrives at once: typed notes and the text read off screenshots and documents (receipts, confirmation emails, app subscription pages, banking apps, monthly statements, insurance policies, contracts, invoices, an export from another tracker, sometimes a photographed paper). That text comes from OCR: a label and its value can land on separate lines, words can be misspelled, and "[removed]" marks a personal detail the app blanked out on purpose (it is never part of a name). Read all of it and produce the items; do not ask questions, do not explain.`;
 
 // Only for the user's own AI, which sees the screenshot Keel never does. Keel
-// reads its own material's schedule in code (readScheduleDates), and its
+// reads its own material's schedule in code (readSchedule), and its
 // native schema stays short on purpose.
 const SPLIT_DATES_RULE = `
-- split_payment "dueDates": ["YYYY-MM-DD", ...], one per payment in order, ONLY when the input lists the date of each payment (a schedule: "50 on 8 October, 50 on 7 November"). Copy the dates as written, never compute them.`;
+- split_payment "dueDates": ["YYYY-MM-DD", ...], one per payment in order, ONLY when the input lists the date of each payment (a schedule: "50 on 8 October, 50 on 7 November"). Copy the dates as written, never compute them. When that list also shows what each payment costs, add "amounts": [N, ...] in the same order (they add up to "total").`;
 
 function rules(today: CalendarDate, splitDates = ""): string {
   return `WHAT COUNTS AS AN ITEM - reason about it, especially in bank statements:

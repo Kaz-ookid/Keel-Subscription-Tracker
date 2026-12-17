@@ -280,7 +280,7 @@ export const de: typeof en = {
       "Automatisch heißt: Das Geld wird von selbst abgebucht, per Karte oder Lastschrift. Keel hakt solche Zahlungen an ihrem Datum als bezahlt ab.\n\nManuell heißt: Du zahlst selbst, per Rechnung, Überweisung oder QR-Rechnung. Keel wartet, bis du die Zahlung abhakst, und zeigt sie als überfällig, wenn du das Datum verpasst.",
     infoAmountIsTitle: "Gesamt oder pro Rate?",
     infoAmountIsBody:
-      "Gib den Betrag ein, den du kennst: den vollen Kaufpreis oder eine einzelne Rate. Keel rechnet den anderen aus und zeigt ihn unter dieser Karte.",
+      "Gib den Betrag ein, den du kennst: den vollen Kaufpreis oder eine einzelne Rate. Keel rechnet den anderen aus und zeigt ihn unter dieser Karte. Mit „Von Hand“ gibst du jede Rate einzeln ein, wenn sie sich unterscheiden; ihre Summe ist der Gesamtbetrag.",
     infoRepeatsTitle: "Nach Datum oder Wochentag?",
     infoRepeatsBody:
       "Ein Startdatum kann sich auf zwei Arten wiederholen: jeden Monat am selben Tag (am 6.) oder am selben Wochentag (am ersten Donnerstag). Bankgebühren werden oft nach Wochentag abgebucht, die meisten Abos nach Datum.",
@@ -306,6 +306,7 @@ export const de: typeof en = {
     amountIs: "Betrag ist",
     total: "Gesamt",
     perPayment: "Pro Rate",
+    byHand: "Von Hand",
     account: "Konto",
     choose: "Wählen",
     archivedAccount: "Archiviertes Konto",
@@ -800,7 +801,7 @@ export const de: typeof en = {
     groupTrack: "Erfassen",
     splitTitle: "Ratenzahlungen",
     splitBody:
-      "In 4 Raten gekauft? Gib den Gesamtpreis oder den Ratenbetrag ein. Keel rechnet den anderen aus und hakt jede Rate ab. Jede Fälligkeit lässt sich von Hand ändern.",
+      "In 4 Raten gekauft? Gib den Gesamtpreis oder den Ratenbetrag ein. Keel rechnet den anderen aus und hakt jede Rate ab. Jedes Datum und jeder Betrag lassen sich von Hand setzen.",
     settlementTitle: "Automatisch oder manuell",
     settlementBody:
       "Automatische Abbuchungen werden an ihrem Datum von selbst verbucht. Manuelle Zahlungen warten, bis du sie abhakst. So vergisst du keine.",

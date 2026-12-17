@@ -20,6 +20,7 @@ export function AmountSection({ form }: { form: AddForm }) {
   const amountModeOptions: { value: AmountMode; label: string }[] = [
     { value: "total", label: t("add.total") },
     { value: "perPayment", label: t("add.perPayment") },
+    { value: "byHand", label: t("add.byHand") },
   ];
 
   return (
@@ -37,7 +38,9 @@ export function AmountSection({ form }: { form: AddForm }) {
         </Pressable>
         <TextInput
           style={styles.amountInput}
-          value={form.amountText}
+          // By hand, the total is the sum of the payments typed below.
+          value={form.byHand ? form.totalText : form.amountText}
+          editable={!form.byHand}
           onChangeText={form.setAmountText}
           placeholder={form.showTrial ? t("add.trialPriceFree") : "0.00"}
           placeholderTextColor={colors.mutedText}
@@ -104,6 +107,23 @@ export function AmountSection({ form }: { form: AddForm }) {
               keyboardType="number-pad"
             />
           </View>
+        </Fold>
+        {/* Its own fold, beside the one above and not inside it: each measures
+            its own height. */}
+        <Fold open={form.byHand}>
+          {form.handAmounts.map((text, i) => (
+            <View key={i} style={styles.rowField}>
+              <Text style={styles.label}>{t("add.paymentN", { n: i + 1 })}</Text>
+              <TextInput
+                style={[styles.input, styles.intervalInput, styles.handAmountInput]}
+                value={text}
+                onChangeText={(value) => form.setHandAmount(i, value)}
+                placeholder="0.00"
+                placeholderTextColor={colors.mutedText}
+                keyboardType="decimal-pad"
+              />
+            </View>
+          ))}
         </Fold>
       </Card>
       <Fold open={form.isInstallment && Boolean(form.installmentPreview)}>

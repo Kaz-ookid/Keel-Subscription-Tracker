@@ -280,7 +280,7 @@ export const en = {
       "Automatic means the money leaves on its own: a card charge or a direct debit. Keel marks those payments as settled on their date.\n\nManual means you make the payment yourself: a bill, a transfer, a QR slip. Keel waits for your Mark paid, and shows the payment as overdue if the date slips past you.",
     infoAmountIsTitle: "Total or per payment?",
     infoAmountIsBody:
-      "Enter whichever number you know: the full price of the purchase, or the amount of a single payment. Keel computes the other one and previews it under this card.",
+      'Enter whichever number you know: the full price of the purchase, or the amount of a single payment. Keel computes the other one and previews it under this card. "By hand" lets you type each payment when they differ; the total is their sum.',
     infoRepeatsTitle: "By date or by weekday?",
     infoRepeatsBody:
       "The same first date can repeat two ways: on the same date every month (the 6th), or on the same weekday slot (the first Thursday). Bank fees often bill by weekday; most subscriptions bill by date.",
@@ -306,6 +306,7 @@ export const en = {
     amountIs: "Amount is",
     total: "Total",
     perPayment: "Per payment",
+    byHand: "By hand",
     account: "Account",
     choose: "Choose",
     archivedAccount: "Archived account",
@@ -794,7 +795,7 @@ export const en = {
     groupTrack: "Track",
     splitTitle: "Split payments",
     splitBody:
-      "Bought in 4? Enter the total or the per-payment price; Keel computes the other and ticks off each installment. Any due date can be changed by hand.",
+      "Bought in 4? Enter the total or the per-payment price; Keel computes the other and ticks off each installment. Any due date or amount can be set by hand.",
     settlementTitle: "Automatic vs manual",
     settlementBody:
       "Automatic charges log themselves on their date. Manual ones wait for your tap, so paying by hand is never forgotten.",

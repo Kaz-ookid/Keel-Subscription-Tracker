@@ -9,7 +9,7 @@ import {
   readDocumentFacts,
   readLineFacts,
   readMoneyFigure,
-  readScheduleDates,
+  readSchedule,
 } from "../import/line-facts";
 
 describe("readMoneyFigure", () => {
@@ -266,8 +266,10 @@ describe("readDocumentAmount", () => {
   });
 });
 
-describe("readScheduleDates", () => {
+describe("readSchedule", () => {
   const today = calendarDate("2026-10-08");
+  const readScheduleDates = (...args: Parameters<typeof readSchedule>) =>
+    readSchedule(...args)?.map((p) => p.dueDate);
   // Invented purchase, laid out like a French pay-in-4 schedule.
   const schedule = [
     "Votre achat de 318,61 € EUR auprès de Atelier Brumaire a été divisé en 4 paiements plus petits.",
@@ -286,6 +288,12 @@ describe("readScheduleDates", () => {
       "2026-11-07",
       "2026-12-07",
       "2027-01-06",
+    ]);
+  });
+
+  it("returns each payment's amount with its date", () => {
+    expect(readSchedule(schedule, 4, 318.61, today)?.map((p) => p.cents)).toEqual([
+      7966, 7965, 7965, 7965,
     ]);
   });
 

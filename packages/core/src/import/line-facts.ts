@@ -193,33 +193,36 @@ function readFirstDate(line: string, billingDay: number | undefined): CalendarDa
 
 const TODAY_WORDS = /\b(?:today|aujourd['’]hui|heute|oggi|dzi[sś])/i;
 
-/** The due dates a payment schedule states, one per payment ("79,65 € le
- *  7 novembre 2026"): `count` lines in a row, each with an amount and a full
- *  date, whose amounts add up to `total`. The sum is what tells a schedule
- *  from a statement or from another plan in the same material. A line that
- *  says "today" counts as a payment only when the dated lines alone do not
- *  make the plan (it often repeats the first one). */
-export function readScheduleDates(
+/** The payments a schedule states, one per line ("79,65 € le 7 novembre
+ *  2026"), each with its date and its amount in cents: `count` lines in a
+ *  row, each with an amount and a full date, whose amounts add up to `total`.
+ *  The sum is what tells a schedule from a statement or from another plan in
+ *  the same material. A line that says "today" counts as a payment only when
+ *  the dated lines alone do not make the plan (it often repeats the first
+ *  one). */
+export function readSchedule(
   material: string,
   count: number,
   total: number,
   today: CalendarDate,
-): CalendarDate[] | undefined {
+): { dueDate: CalendarDate; cents: number }[] | undefined {
   if (count < 2) return undefined;
-  const entries: { cents: number; date: CalendarDate; stated: boolean }[] = [];
+  const entries: { cents: number; dueDate: CalendarDate; stated: boolean }[] = [];
   for (const line of material.split("\n")) {
     const money = readMoneyFigure(line);
     if (!money) continue;
     const cents = Math.round(money.amount * 100);
     const date = readFirstDate(line, undefined);
-    if (date) entries.push({ cents, date, stated: true });
-    else if (TODAY_WORDS.test(line)) entries.push({ cents, date: today, stated: false });
+    if (date) entries.push({ cents, dueDate: date, stated: true });
+    else if (TODAY_WORDS.test(line)) entries.push({ cents, dueDate: today, stated: false });
   }
   const target = Math.round(total * 100);
   for (const pool of [entries.filter((e) => e.stated), entries]) {
     for (let i = 0; i + count <= pool.length; i++) {
       const run = pool.slice(i, i + count);
-      if (run.reduce((sum, e) => sum + e.cents, 0) === target) return run.map((e) => e.date);
+      if (run.reduce((sum, e) => sum + e.cents, 0) === target) {
+        return run.map(({ dueDate, cents }) => ({ dueDate, cents }));
+      }
     }
   }
   return undefined;

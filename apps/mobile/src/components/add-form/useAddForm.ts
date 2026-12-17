@@ -44,7 +44,10 @@ export type PlanType = "subscription" | "installment";
 
 // In Pay-in-X mode the entered amount is either the full price (divided across
 // the payments) or the already-computed per-payment amount (× the count).
-export type AmountMode = "total" | "perPayment";
+/** How a split plan's amount is typed: the total, one payment (all equal),
+ *  or every payment by hand (a provider that puts the odd cent last, a
+ *  larger first payment). */
+export type AmountMode = "total" | "perPayment" | "byHand";
 
 export type OpenSheet =
   | "currency"
@@ -169,7 +172,23 @@ export function useAddForm(prefill?: SuggestionPrefill) {
   const [installmentsText, setInstallmentsText] = useState(() =>
     seedInst ? String(seedInst.numberOfInstallments) : "3",
   );
-  const [amountMode, setAmountMode] = useState<AmountMode>("total");
+  // A plan or a draft whose amounts are not the even split opens "by hand",
+  // with one text per payment.
+  const [handAmounts, setHandAmounts] = useState<string[]>(() => {
+    const stored = editInst
+      ? editInst.installments.map((i) => i.amount)
+      : (draftInst?.amounts ?? []);
+    const total = seedInst?.totalAmount;
+    if (!total || stored.length < 2) return [];
+    const even = splitMoney(total, stored.length);
+    return stored.some((a, i) => a.amount !== even[i].amount)
+      ? stored.map((a) => String(toMajor(a)))
+      : [];
+  });
+  const [initialHandAmounts] = useState(handAmounts);
+  const [amountMode, setAmountMode] = useState<AmountMode>(() =>
+    handAmounts.length > 0 ? "byHand" : "total",
+  );
   // Niche: monthly cycles can repeat "every 1st Thursday" instead of "the 4th".
   const [anchorMode, setAnchorMode] = useState(() => seedRec?.recurrence.anchor != null);
   const [provider, setProvider] = useState<BnplProviderId>(() => seedInst?.provider ?? "other");
@@ -316,6 +335,7 @@ export function useAddForm(prefill?: SuggestionPrefill) {
     intervalText,
     unit,
     installmentsText,
+    amountMode,
     anchorMode,
     provider,
     firstTime: firstDate.getTime(),
@@ -341,6 +361,8 @@ export function useAddForm(prefill?: SuggestionPrefill) {
     intervalText !== initial.intervalText ||
     unit !== initial.unit ||
     installmentsText !== initial.installmentsText ||
+    amountMode !== initial.amountMode ||
+    handAmounts !== initialHandAmounts ||
     anchorMode !== initial.anchorMode ||
     provider !== initial.provider ||
     firstDate.getTime() !== initial.firstTime ||
@@ -358,8 +380,28 @@ export function useAddForm(prefill?: SuggestionPrefill) {
     handDates !== initialHandDates;
 
   const isInstallment = planType === "installment";
-  const amountValue = parseFloat(amountText.replace(",", "."));
   const installmentCount = Math.max(1, parseInt(installmentsText, 10) || 1);
+  // By hand: one amount per payment, and the total is their sum. A changed
+  // count starts again from the even split of that sum.
+  const byHand = isInstallment && amountMode === "byHand";
+  const moneyOf = (text: string) => fromMajor(parseFloat(text.replace(",", ".")) || 0, currency);
+  // No total yet: empty fields, not a row of zeros to delete.
+  const evenTexts = (total: number, count: number) =>
+    splitMoney({ amount: total, currency }, count).map((m) =>
+      total > 0 ? String(toMajor(m)) : "",
+    );
+  const handList =
+    handAmounts.length === installmentCount
+      ? handAmounts
+      : evenTexts(
+          handAmounts.reduce((sum, text) => sum + moneyOf(text).amount, 0),
+          installmentCount,
+        );
+  const handMoney = handList.map(moneyOf);
+  const handTotal = { amount: handMoney.reduce((sum, m) => sum + m.amount, 0), currency };
+  const setHandAmount = (index: number, text: string) =>
+    setHandAmounts(handList.map((old, i) => (i === index ? text : old)));
+  const amountValue = byHand ? toMajor(handTotal) : parseFloat(amountText.replace(",", "."));
   // Trials only apply to subscriptions; the amount field is the trial price
   // (0 = free), so it's the REGULAR price that must be present to submit.
   const showTrial = isTrial && !isInstallment;
@@ -422,13 +464,26 @@ export function useAddForm(prefill?: SuggestionPrefill) {
   const effectiveCurrency = currency;
 
   // Compute total ⇄ per-payment depending on how the user entered the amount.
-  const installmentTotal =
-    amountMode === "total"
+  const installmentTotal = byHand
+    ? handTotal
+    : amountMode === "total"
       ? fromMajor(amountValue, effectiveCurrency)
       : {
           amount: fromMajor(amountValue, effectiveCurrency).amount * installmentCount,
           currency: effectiveCurrency,
         };
+  // Switching mode keeps the total: by hand starts from its even split, and
+  // leaving it types the total (or one even payment) back into the field.
+  const changeAmountMode = (mode: AmountMode) => {
+    if (mode === amountMode) return;
+    const total = installmentTotal.amount > 0 ? installmentTotal : undefined;
+    if (mode === "byHand") setHandAmounts(evenTexts(total?.amount ?? 0, installmentCount));
+    else if (total) {
+      const shown = mode === "total" ? total : splitMoney(total, installmentCount)[0];
+      setAmountText(String(toMajor(shown)));
+    }
+    setAmountMode(mode);
+  };
 
   // Every payment's date: the rhythm's, or the one set by hand for it.
   const rhythm = rhythmOf(firstDateCal, unit, recurrence.interval, "anchor" in recurrence);
@@ -511,6 +566,7 @@ export function useAddForm(prefill?: SuggestionPrefill) {
         recurrence,
         firstInstallmentDate: firstDateCal,
         ...(hasHandDates && { dueDates: installmentDates }),
+        ...(byHand && { amounts: handMoney }),
         provider,
         settlementMode,
         accountId,
@@ -646,7 +702,11 @@ export function useAddForm(prefill?: SuggestionPrefill) {
     installmentsText,
     setInstallmentsText,
     amountMode,
-    setAmountMode,
+    setAmountMode: changeAmountMode,
+    byHand,
+    handAmounts: handList,
+    setHandAmount,
+    totalText: String(toMajor(handTotal)),
     anchorMode,
     setAnchorMode,
     dayLabel,

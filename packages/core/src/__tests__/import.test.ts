@@ -860,6 +860,34 @@ describe("buildKeelReadsPrompt", () => {
     expect(dates(item)).toBeUndefined();
   });
 
+  it("keeps the amounts a split plan states", () => {
+    const item = {
+      type: "split_payment",
+      name: "Atelier Brumaire",
+      total: 100.01,
+      installments: 3,
+    };
+    const amounts = (answer: object, material?: string) => {
+      const draft = parseImportDocument(JSON.stringify({ items: [answer] }), { ...ctx, material })
+        .drafts[0] as SplitImportDraft;
+      return draft.input.amounts?.map((a) => a.amount);
+    };
+    // Keel reads it: the odd cents sit on the last line of the schedule.
+    const material =
+      "Atelier Brumaire, 3 paiements\n33,33 € le 8 octobre 2026\n33,33 € le 7 novembre 2026\n33,35 € le 7 décembre 2026";
+    expect(amounts(item, material)).toEqual([3333, 3333, 3335]);
+    // The user's own AI: amounts follow their dates through the sort.
+    const dueDates = ["2026-12-07", "2026-10-08", "2026-11-07"];
+    expect(amounts({ ...item, dueDates, amounts: [33.35, 33.33, 33.33] })).toEqual([
+      3333, 3333, 3335,
+    ]);
+    // Amounts alone keep the cadence's order.
+    expect(amounts({ ...item, amounts: [50, 25, 25.01] })).toEqual([5000, 2500, 2501]);
+    // They do not add up, or one is missing: the even split decides.
+    expect(amounts({ ...item, amounts: [33.33, 33.33, 33.33] })).toBeUndefined();
+    expect(amounts({ ...item, amounts: [50, 50.01] })).toBeUndefined();
+  });
+
   it("names what it could not read", () => {
     const answer = {
       items: [

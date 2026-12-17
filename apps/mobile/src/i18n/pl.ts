@@ -317,7 +317,7 @@ const translation = {
       "Automatycznie: pieniądze schodzą same, przez obciążenie karty albo polecenie zapłaty. Keel oznacza takie płatności jako opłacone w dniu terminu.\n\nRęcznie: płacisz samodzielnie, na przykład rachunek, przelew albo blankiet. Keel czeka, aż stukniesz „Oznacz jako opłacone”, a gdy termin minie, pokazuje płatność jako „Po terminie”.",
     infoAmountIsTitle: "Łącznie czy za ratę?",
     infoAmountIsBody:
-      "Wpisz tę kwotę, którą znasz: pełną cenę zakupu albo kwotę jednej raty. Keel wyliczy drugą i pokaże ją pod tą kartą.",
+      "Wpisz tę kwotę, którą znasz: pełną cenę zakupu albo kwotę jednej raty. Keel wyliczy drugą i pokaże ją pod tą kartą. „Ręcznie” pozwala wpisać każdą ratę osobno, gdy się różnią; ich suma to kwota łączna.",
     infoRepeatsTitle: "Według daty czy dnia tygodnia?",
     infoRepeatsBody:
       "Ta sama pierwsza data może się powtarzać na dwa sposoby: tego samego dnia miesiąca (6.) albo w ten sam dzień tygodnia (pierwszy czwartek). Opłaty bankowe często są pobierane według dnia tygodnia, większość subskrypcji według daty.",
@@ -343,6 +343,7 @@ const translation = {
     amountIs: "Kwota to",
     total: "Łącznie",
     perPayment: "Za ratę",
+    byHand: "Ręcznie",
     account: "Konto",
     choose: "Wybierz",
     archivedAccount: "Konto zarchiwizowane",
@@ -863,7 +864,7 @@ const translation = {
     groupTrack: "Śledzenie",
     splitTitle: "Raty",
     splitBody:
-      "Zakup na 4 raty? Wpisz sumę albo kwotę raty; Keel wyliczy drugą i odhaczy każdą ratę. Każdy termin można zmienić ręcznie.",
+      "Zakup na 4 raty? Wpisz sumę albo kwotę raty; Keel wyliczy drugą i odhaczy każdą ratę. Każdy termin i każdą kwotę można ustawić ręcznie.",
     settlementTitle: "Automatycznie czy ręcznie",
     settlementBody:
       "Obciążenia automatyczne zapisują się same w dniu terminu. Ręczne czekają na twoje stuknięcie, więc nie zapomnisz o płatnościach, które robisz samodzielnie.",

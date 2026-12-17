@@ -279,7 +279,7 @@ export const it: typeof en = {
       "Automatico vuol dire che i soldi escono da soli: un addebito su carta o un addebito diretto. Keel segna quei pagamenti come pagati alla data prevista.\n\nManuale vuol dire che paghi tu: una bolletta, un bonifico, una QR-fattura. Keel aspetta che tocchi Segna pagato, e mostra il pagamento in ritardo se la data passa.",
     infoAmountIsTitle: "Totale o per rata?",
     infoAmountIsBody:
-      "Inserisci l'importo che conosci: il prezzo pieno dell'acquisto o l'importo di una singola rata. Keel calcola l'altro e lo mostra sotto questo riquadro.",
+      "Inserisci l'importo che conosci: il prezzo pieno dell'acquisto o l'importo di una singola rata. Keel calcola l'altro e lo mostra sotto questo riquadro. Con «A mano» inserisci ogni rata quando sono diverse; il totale è la loro somma.",
     infoRepeatsTitle: "Per data o per giorno della settimana?",
     infoRepeatsBody:
       "La stessa prima data può ripetersi in due modi: lo stesso giorno del mese (il 6), o lo stesso giorno della settimana (il primo giovedì). Le spese bancarie seguono spesso il giorno della settimana, la maggior parte degli abbonamenti la data.",
@@ -305,6 +305,7 @@ export const it: typeof en = {
     amountIs: "L'importo è",
     total: "Totale",
     perPayment: "Per rata",
+    byHand: "A mano",
     account: "Conto",
     choose: "Scegli",
     archivedAccount: "Conto archiviato",
@@ -795,7 +796,7 @@ export const it: typeof en = {
     groupTrack: "Seguire",
     splitTitle: "Pagamenti a rate",
     splitBody:
-      "Acquisto in 4 rate? Inserisci il totale o l'importo della rata: Keel calcola l'altro e spunta ogni rata. Ogni scadenza si può modificare a mano.",
+      "Acquisto in 4 rate? Inserisci il totale o l'importo della rata: Keel calcola l'altro e spunta ogni rata. Ogni data e ogni importo si possono impostare a mano.",
     settlementTitle: "Automatico o manuale",
     settlementBody:
       "I pagamenti automatici si registrano da soli alla data prevista. Quelli manuali aspettano il tuo tocco, così non dimentichi ciò che paghi tu.",

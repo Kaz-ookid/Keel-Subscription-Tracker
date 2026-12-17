@@ -278,7 +278,7 @@ export const fr: typeof en = {
       "Automatique : l'argent part tout seul, par carte ou prélèvement. Keel marque ces paiements comme réglés à leur date.\n\nManuel : vous payez vous-même, par facture, virement ou bulletin QR. Keel attend que vous touchiez « Marquer payé », et affiche le paiement en retard si la date passe.",
     infoAmountIsTitle: "Total ou par paiement ?",
     infoAmountIsBody:
-      "Saisissez le montant que vous connaissez : le prix total de l'achat, ou le montant d'un seul paiement. Keel calcule l'autre et l'affiche sous cette carte.",
+      "Saisissez le montant que vous connaissez : le prix total de l'achat, ou le montant d'un seul paiement. Keel calcule l'autre et l'affiche sous cette carte. « À la main » permet de saisir chaque paiement quand ils diffèrent ; le total est leur somme.",
     infoRepeatsTitle: "Par date ou par jour de semaine ?",
     infoRepeatsBody:
       "Une même première date peut se répéter de deux façons : le même jour du mois (le 6), ou le même jour de la semaine (le premier jeudi). Les frais bancaires suivent souvent le jour de la semaine ; la plupart des abonnements, la date.",
@@ -304,6 +304,7 @@ export const fr: typeof en = {
     amountIs: "Montant saisi",
     total: "Total",
     perPayment: "Par paiement",
+    byHand: "À la main",
     account: "Compte",
     choose: "Choisir",
     archivedAccount: "Compte archivé",
@@ -801,7 +802,7 @@ export const fr: typeof en = {
     groupTrack: "Suivre",
     splitTitle: "Paiements échelonnés",
     splitBody:
-      "Un achat en 4 fois ? Saisissez le total ou le montant d'un paiement ; Keel calcule l'autre et coche chaque échéance. Chaque échéance peut être modifiée à la main.",
+      "Un achat en 4 fois ? Saisissez le total ou le montant d'un paiement ; Keel calcule l'autre et coche chaque échéance. Chaque date et chaque montant peuvent être fixés à la main.",
     settlementTitle: "Automatique ou manuel",
     settlementBody:
       "Les paiements automatiques s'enregistrent tout seuls à leur date. Les paiements manuels attendent votre confirmation : plus d'oubli quand c'est à vous de payer.",

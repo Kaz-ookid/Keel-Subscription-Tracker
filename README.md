@@ -22,7 +22,8 @@ Italian, Polish
   from a real change.
 - Split payments (pay-in-X, buy now pay later): the plan is one commitment,
   each installment is its own payment you tick off. Due dates follow the
-  plan's rhythm (every month, every 30 days) or are set by hand.
+  plan's rhythm (every month, every 30 days) or are set by hand, and so is
+  each payment's amount when they differ.
 - Automatic charges log themselves on their day. Manual ones wait for your
   tap and sit at the top of Upcoming until they are paid or skipped.
 - Weekend-aware due dates for banks that never debit on a Saturday.
@@ -62,7 +63,7 @@ Italian, Polish
   Compute, opt-in, iOS 27) or by an AI you already use, with instructions
   Keel generates. What the model leaves out, Keel reads off your own
   lines: prices, currencies, cycles, dates, payment mode. A split plan
-  keeps the payment dates written on its schedule. Every result lands on a
+  keeps the payment dates and amounts written on its schedule. Every result lands on a
   review screen, grouped by account, before it is saved. AI is optional and
   switches off completely.
 

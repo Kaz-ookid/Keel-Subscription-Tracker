@@ -7,6 +7,7 @@ import {
   canMarkNextInstallmentPaid,
   canMarkPaid,
   fromMajor,
+  hasCustomInstallmentAmounts,
   hasCustomInstallmentDates,
   installmentDueDates,
   isCurrentCyclePaid,
@@ -251,6 +252,58 @@ describe("makeInstallmentPaymentItem (BNPL)", () => {
       "upcoming",
       "upcoming",
     ]);
+  });
+
+  const centsOf = (item: ReturnType<typeof makeInstallmentPaymentItem>) => {
+    if (!isInstallmentSchedule(item.schedule)) throw new Error("expected installment");
+    return item.schedule.installments.map((i) => i.amount.amount);
+  };
+  const money = (cents: number) => ({ amount: cents, currency: plan.totalAmount.currency });
+  const even = centsOf(makeInstallmentPaymentItem(plan, { id: "p", now: now(), makeId: ids() }));
+  // The even split with one cent moved from the first payment to the last.
+  const moved = [even[0] - 1, even[1], even[2] + 1];
+
+  it("uses amounts set by hand when they add up to the total", () => {
+    const item = makeInstallmentPaymentItem(
+      { ...plan, amounts: moved.map(money) },
+      { id: "p", now: now(), makeId: ids() },
+    );
+    expect(centsOf(item)).toEqual(moved);
+    if (!isInstallmentSchedule(item.schedule)) throw new Error("expected installment");
+    expect(hasCustomInstallmentAmounts(item.schedule)).toBe(true);
+    expect(hasCustomInstallmentDates(item.schedule)).toBe(false);
+  });
+
+  it("splits evenly when hand amounts do not add up or do not count one per payment", () => {
+    const make = (amounts: number[]) =>
+      makeInstallmentPaymentItem(
+        { ...plan, amounts: amounts.map(money) },
+        { id: "p", now: now(), makeId: ids() },
+      );
+    expect(centsOf(make([even[0] + 1, even[1], even[2]]))).toEqual(even);
+    expect(centsOf(make([even[0] + even[1], even[2]]))).toEqual(even);
+    const item = make(even);
+    if (!isInstallmentSchedule(item.schedule)) throw new Error("expected installment");
+    expect(hasCustomInstallmentAmounts(item.schedule)).toBe(false);
+  });
+
+  it("keeps each hand amount with its hand date, and through an edit", () => {
+    const byHand = ["2027-02-20", "2026-12-13", "2027-01-05"].map(calendarDate);
+    let item = makeInstallmentPaymentItem(
+      { ...plan, dueDates: byHand, amounts: moved.map(money) },
+      { id: "p", now: now(), makeId: ids() },
+    );
+    // Sorted by date: the amount typed beside 20 February is now the last.
+    expect(centsOf(item)).toEqual([moved[1], moved[2], moved[0]]);
+    item = markNextInstallmentPaid(item, { paidDate: calendarDate("2026-12-13"), now: now() });
+    const edited = updateInstallmentPaymentItem(
+      item,
+      { ...plan, amounts: moved.map(money) },
+      { now: now(), makeId: ids() },
+    );
+    expect(centsOf(edited)).toEqual(moved);
+    if (!isInstallmentSchedule(edited.schedule)) throw new Error("expected installment");
+    expect(edited.schedule.installments[0].status).toBe("paid");
   });
 });
 
